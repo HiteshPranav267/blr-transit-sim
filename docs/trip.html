@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bengaluru trip simulator</title>
-<meta name="claude:search" content="Trip simulator for Bengaluru public transport. Set a start point and a destination on the map, then compare the journey using today's buses and metro with the same journey once new metro lines and bus routes are added. Shows step-by-step directions and plays both trips side by side on the map. A journey planner for a future network.">
+<meta name="claude:search" content="Trip simulator for Bengaluru public transport. Set a start point and a destination on the map, then compare the journey on today's network with three possible futures: better buses, better buses plus new metro and crosstown buses, and a network designed from zero. Shows step-by-step directions and plays all four trips side by side on the map. A journey planner for a future network.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -28,33 +28,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-a
 .hint{position:absolute;left:10px;top:10px;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px;max-width:calc(100% - 74px)}
 .play{position:absolute;left:10px;right:10px;bottom:10px;background:var(--bg);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}.play button{background:#0a5cff;color:#fff;border:0}.play input{width:100%;accent-color:#0a5cff;height:32px}.play b{min-width:58px;text-align:right}
 .side{display:grid;gap:20px;align-content:start}
-.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vs button{border:2px solid var(--line);border-radius:14px;background:none;text-align:left;padding:12px 14px;cursor:pointer;line-height:1.25}.vs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.vs b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.1}.vs span{font-size:14px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vs button{border:2px solid var(--line);border-radius:14px;background:none;text-align:left;padding:12px 14px;cursor:pointer;line-height:1.25}.vs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.vs b{display:block;font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1.1}.vs span{font-size:14px}
 .save{font-size:18px;font-weight:800;margin:0}
 ol{list-style:none;margin:0;padding:0}ol li{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;padding:0 0 12px;line-height:1.35}ol i{border-radius:4px;min-height:34px}ol .w i{background:repeating-linear-gradient(var(--dim) 0 4px,transparent 4px 8px)}ol em{font-style:normal;white-space:nowrap;font-weight:600}ol small{font-size:14px;color:var(--dim);display:block}
 .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:0 6px;margin-left:6px;background:#0a5cff;color:#fff}.tag.built,.tag.planned{background:#8a4b00}
-.sw label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}.sw input{width:20px;height:20px;margin:2px 0 0;accent-color:#0a5cff}.sw small{display:block;font-size:14px;color:var(--dim);line-height:1.35}
+.sw label{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}.sw input{width:20px;height:20px;margin:2px 0 0;accent-color:#0a5cff}.sw small{display:block;font-size:14px;color:var(--dim);line-height:1.35}
 @media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}.map{height:58vh;min-height:430px}.ask{grid-template-columns:minmax(0,1fr) 44px}.ask .b{grid-column:1}.ask .swap{grid-row:1/3;grid-column:2;height:100%;max-height:126px}.ask .t{grid-column:1/3}}
 </style></head><body><main>
-<h1>Where are you going? See the trip today and with new connections</h1>
+<h1>Where are you going? Compare the trip on all four networks</h1>
 <div class="ask"><div class="f a on"><label for="from">Start</label><i>A</i><input id="from" autocomplete="off" placeholder="Type a stop or tap the map"><ul class="sug" hidden></ul></div>
 <button class="btn swap" id="swap" aria-label="Swap start and destination">⇄</button>
 <div class="f b"><label for="to">Destination</label><i>B</i><input id="to" autocomplete="off" placeholder="Type a stop or tap the map"><ul class="sug" hidden></ul></div>
 <div class="t"><label for="at">Leave around</label><select id="at"><option value="25200">7:00 am</option><option value="27000">7:30 am</option><option value="28800">8:00 am</option><option value="30600" selected>8:30 am</option><option value="32400">9:00 am</option><option value="34200">9:30 am</option><option value="36000">10:00 am</option></select></div></div>
 <div class="work">
-<div class="map"><canvas id="cv" role="img" aria-label="Map showing the trip today and with new connections"></canvas>
+<div class="map"><canvas id="cv" role="img" aria-label="Map showing the same trip on today’s network and on three possible new networks"></canvas>
 <div class="hint" id="hint" role="status">Loading today’s timetable…</div>
 <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Show the whole trip">Fit</button></div>
-<div class="play" id="play" hidden><button class="btn" id="go">Play both trips</button><input type="range" id="clock" min="0" value="0" step="0.1" aria-label="Minutes into the trip"><b id="mins">0 min</b></div></div>
+<div class="play" id="play" hidden><button class="btn" id="go">Play all trips</button><input type="range" id="clock" min="0" value="0" step="0.1" aria-label="Minutes into the trip"><b id="mins">0 min</b></div></div>
 <div class="side">
-<section><div class="vs" id="vs"><button id="pick-old" aria-pressed="false"><span>Today</span><b id="told">–</b><span id="cold"></span></button><button id="pick-new" aria-pressed="true"><span>With new connections</span><b id="tnew">–</b><span id="cnew"></span></button></div><p class="save" id="save" role="status" style="margin-top:12px"></p></section>
+<section><div class="vs" id="vs"><button id="pick-today" aria-pressed="false"><span>Today</span><b id="t-today">–</b><span id="c-today"></span></button><button id="pick-bus" aria-pressed="false"><span>Better buses</span><b id="t-bus">–</b><span id="c-bus"></span></button><button id="pick-fix" aria-pressed="false"><span>Buses and metro</span><b id="t-fix">–</b><span id="c-fix"></span></button><button id="pick-clean" aria-pressed="false"><span>From zero</span><b id="t-clean">–</b><span id="c-clean"></span></button></div><p class="save" id="save" role="status" style="margin-top:12px"></p></section>
 <section><h2 id="steph">Steps</h2><ol id="steps"></ol></section>
-<section class="sw"><h2>Connections you can use</h2>
-<label><input type="checkbox" checked disabled><span>Metro lines open now<small>Always on. Purple, Green, Yellow and the first part of Pink.</small></span></label>
-<label><input type="checkbox" id="g-bmtc" checked><span>Today’s BMTC routes<small>All 4,900 route versions in the timetable.</small></span></label>
-<label><input type="checkbox" id="g-buses" checked><span>New bus network<small>19 main routes in their own lanes and 123 frequent local routes.</small></span></label>
-<label><input type="checkbox" id="g-pipeline" checked><span>Lines being built or planned<small>Pink tunnel, Blue, Orange, Red, Magadi Road and suburban rail.</small></span></label>
-<label><input type="checkbox" id="g-links" checked><span>New metro links and crosstown buses<small>Cross-city, East crosstown, West crosstown, the Orange–Blue orbital loop and five limited-stop crosstown buses.</small></span></label>
-<p class="sm dim">Running both bus networks at once would take more buses than BMTC has. Switch off today’s routes to see the new one replace them.</p></section>
+<section class="sw"><h2>What each network includes</h2>
+<label><span>Today<small>Metro lines open now (Purple, Green, Yellow, first part of Pink) and all 4,900 BMTC route versions in the timetable.</small></span></label>
+<label><span>Better buses<small>Today’s metro, plus 19 main bus routes in their own lanes and 123 frequent local routes.</small></span></label>
+<label><span>Buses and metro<small>Adds the lines being built or planned (Pink tunnel, Blue, Red, suburban rail), the Cross-city, East and West crosstown lines, the Orbital Line and five limited-stop crosstown buses.</small></span></label>
+<label><span>From zero<small>A network designed as if nothing existed: eight metro lines in a circle and crosses, suburban rail, 13 main bus routes, 123 local routes and six limited-stop crosstown buses.</small></span></label>
+<p class="sm dim">Each network is its own thing. They are never combined, so the bus counts stay realistic.</p></section>
 </div></div>
 <p class="sm dim" style="margin-top:24px">This is a simulation, not live travel advice. The time shown is the middle result of seven trips leaving across an hour. Buses in traffic are assumed to average 15 km/h, buses in their own lane 18, limited-stop crosstown buses 23, metro 34 and suburban trains 45. New and planned lines are approximate. Crowding and delays aren’t included. Data: BMTC timetable by Vonter (ODbL), metro lines by geohacker (MIT), 2011 ward boundaries by suvajit (CC BY-SA).</p>
 </main>
@@ -64,14 +63,14 @@ ol{list-style:none;margin:0;padding:0}ol li{display:grid;grid-template-columns:8
 const $=i=>document.getElementById(i),S=globalThis.BLRSIM,cv=$('cv'),cx=cv.getContext('2d'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ll=(lon,lat)=>[(lon-77.6)*108500,(lat-12.97)*110600];
 const ends={a:{xy:ll(77.5367,12.9352),name:'PES College'},b:{xy:ll(77.7014,12.9604),name:'Marathahalli Bridge'}};
-let L,BUS,W=0,H=0,s=.02,ox=0,oy=0,active='a',show='new',trip={old:null,new:null},t=0,playing=0,places=[];
+let L,BUS,W=0,H=0,s=.02,ox=0,oy=0,active='a',show='fix',trip={today:null,bus:null,fix:null,clean:null},t=0,playing=0,places=[];
 const nets=new Map();
 const X=x=>W/2+(x-ox)*s,Y=y=>H/2-(y-oy)*s,ux=p=>(p-W/2)/s+ox,uy=p=>(H/2-p)/s+oy;
 const dark=()=>{const c=getComputedStyle(document.documentElement).colorScheme;return c==='dark'||(c!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
 const ink=()=>getComputedStyle(document.body).color,colour=l=>l.mode!=='metro'&&l.mode!=='suburban'?'#d7141a':l.colour==='#111111'?ink():l.colour==='#7b2d8e'&&dark()?'#b266c9':l.colour;
-const on=g=>$('g-'+g).checked;
-const chosen=old=>L.filter(l=>l.group==='open'?old||!(l.id==='pink_open'&&on('pipeline')):!old&&on(l.group)&&!((l.id==='MG'||l.id==='OR')&&on('links')));
-function net(old){const key=old?'old':['bmtc','buses','pipeline','links'].map(g=>+on(g)).join('');if(!nets.has(key)){if(nets.size>3)for(const k of nets.keys())if(k!=='old'){nets.delete(k);break}nets.set(key,S.build(chosen(old),old||on('bmtc')?BUS:null))}return nets.get(key)}
+const K=['today','bus','fix','clean'],NAME={today:'Today',bus:'Better buses',fix:'Buses + metro',clean:'From zero'},DOT={today:'#5d6470',bus:'#c27a00',fix:'#0a5cff',clean:'#8a2be2'},DROP=new Set(['T1','T2','T7','T8','T12','T15']);
+const chosen=n=>L.filter(l=>n==='today'?l.group==='open':n==='bus'?l.group==='open'||l.group==='buses':n==='fix'?l.id!=='pink_open'&&l.id!=='MG'&&l.id!=='OR'&&l.group!=='zero':l.group==='zero'||l.mode==='suburban'||(l.group==='buses'&&!DROP.has(l.id)));
+const net=n=>{if(!nets.has(n))nets.set(n,S.build(chosen(n),n==='today'?BUS:null));return nets.get(n)};
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function detail(n,p){if(!p)return null;const A=ends.a.xy,B=ends.b.xy,steps=[],key=[[0,...A]];let now=p.start,at=A;const w=d=>Math.floor(60+d);
  const push=(sec,pts)=>{const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+dist(pts[i],pts[i-1]));const all=len.at(-1)||1;pts.forEach((q,i)=>i&&key.push([(now-p.start+sec*len[i]/all)/60,...q]));now+=sec;at=pts.at(-1)};
@@ -81,19 +80,20 @@ function detail(n,p){if(!p)return null;const A=ends.a.xy,B=ends.b.xy,steps=[],ke
  if(p.legs.length){const sec=w(dist(at,B));steps.push({walk:sec,to:'your destination'});push(sec,[at,B])}
  return{min:p.seconds/60,steps,key}}
 const mark={open:'',built:'Being built',planned:'Planned',new:'New'};
-const title=g=>g.bmtc?'Bus '+g.bmtc:g.line.mode==='local'?'Local bus '+g.line.id.slice(2):g.line.mode==='trunk'?'Bus '+g.line.id+', '+g.line.name:g.line.mode==='suburban'?g.line.name.split(/[:,]/)[0]+' suburban train':g.line.name+(/line$|express$/i.test(g.line.name)?'':g.line.mode==='metro'?' metro':'');
+const title=g=>g.bmtc?'Bus '+g.bmtc:g.line.mode==='local'?'Local bus '+g.line.id.slice(2):g.line.mode==='trunk'||g.line.mode==='express'?'Bus '+g.line.id+', '+g.line.name+(g.line.mode==='express'?', limited stop':''):g.line.mode==='suburban'?g.line.name.split(/[:,]/)[0]+' suburban train':g.line.name+(/line$|express$/i.test(g.line.name)?'':g.line.mode==='metro'?' metro':'');
 const mins=x=>Math.max(1,Math.round(x/60))+' min';
-function panel(){const o=trip.old,n=trip.new,f=d=>d?Math.round(d.min)+' min':'No route',c=d=>{if(!d)return'';const k=d.steps.filter(x=>x.g).length;return!k?'on foot':k===1?'no changes':k-1+(k===2?' change':' changes')};
- $('told').textContent=f(o);$('tnew').textContent=f(n);$('cold').textContent=c(o);$('cnew').textContent=c(n);
- const d=o&&n?Math.round(o.min)-Math.round(n.min):0;$('save').textContent=!o&&!n?'No route found. Try points closer to a bus stop or station.':!o?'There’s no route today at this time.':!n?'':d>0?d+(d===1?' minute':' minutes')+' faster with new connections':d<0?'This trip takes '+-d+' min longer':'No difference on this trip';$('save').style.color=d>0?'var(--good)':'';
- $('pick-old').setAttribute('aria-pressed',show==='old');$('pick-new').setAttribute('aria-pressed',show==='new');$('steph').textContent=show==='old'?'Steps today':'Steps with new connections';
+function panel(){const f=d=>d?Math.round(d.min)+' min':'No route',c=d=>{if(!d)return'';const k=d.steps.filter(x=>x.g).length;return!k?'on foot':k===1?'no changes':k-1+(k===2?' change':' changes')};
+ for(const k of K){$('t-'+k).textContent=f(trip[k]);$('c-'+k).textContent=c(trip[k]);$('pick-'+k).setAttribute('aria-pressed',show===k)}
+ const o=trip.today,n=trip[show],d=o&&n?Math.round(o.min)-Math.round(n.min):0;
+ $('save').textContent=!K.some(k=>trip[k])?'No route found. Try points closer to a bus stop or station.':show==='today'?(o?'Today this trip takes '+f(o)+'.':'There’s no route today at this time.'):!n?'No route on this network.':!o?'There’s no route today at this time.':d>0?d+(d===1?' minute':' minutes')+' faster than today':d<0?'This trip takes '+-d+' min longer than today':'No difference from today on this trip';$('save').style.color=d>0&&show!=='today'?'var(--good)':'';
+ $('steph').textContent='Steps: '+NAME[show].toLowerCase().replace(/^./,m=>show==='today'?'today':m.toUpperCase());
  const q=trip[show];$('steps').innerHTML=q?q.steps.map(x=>x.g?`<li><i style="background:${x.g.bmtc?'#d7141a':colour(x.g.line)}"></i><span><b>${esc(title(x.g))}</b>${x.g.line&&x.g.line.status!=='open'?`<span class="tag ${x.g.line.status}">${mark[x.g.line.status]}</span>`:''}<small>${esc(x.from)} to ${esc(x.to)}<br>${x.g.stops.length-1} ${x.g.stops.length===2?'stop':'stops'}${x.wait>=30?', after a '+mins(x.wait)+' wait':''}</small></span><em>${mins(x.ride)}</em></li>`:`<li class="w"><i></i><span>Walk to ${esc(x.to)}</span><em>${mins(x.walk)}</em></li>`).join(''):'<li class="dim"><i></i><span>No route</span></li>';
- const top=Math.max(o?.min||0,n?.min||0);$('play').hidden=!top;$('clock').max=Math.ceil(top*10)/10}
+ const top=Math.max(...K.map(k=>trip[k]?.min||0));$('play').hidden=!top;$('clock').max=Math.ceil(top*10)/10}
 function plan(refit=true){const at=+$('at').value;stop();t=0;$('clock').value=0;$('mins').textContent='0 min';
- for(const k of['old','new']){const n=net(k==='old');trip[k]=detail(n,S.typical(n,ends.a.xy,ends.b.xy,at))}
+ for(const k of K){const n=net(k);trip[k]=detail(n,S.typical(n,ends.a.xy,ends.b.xy,at))}
  panel();if(refit)fit();draw();hint()}
 let job;const later=r=>{$('hint').textContent='Finding the best route…';clearTimeout(job);job=setTimeout(()=>plan(r),30)};
-function fit(){const p=[...(trip.old?.key||[]),...(trip.new?.key||[]),[0,...ends.a.xy],[0,...ends.b.xy]],x=p.map(q=>q[1]),y=p.map(q=>q[2]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);s=Math.min((W-90)/Math.max(b-a,1800),(H-190)/Math.max(d-c,1800));ox=(a+b)/2;oy=(c+d)/2-8/s}
+function fit(){const p=[...K.flatMap(k=>trip[k]?.key||[]),[0,...ends.a.xy],[0,...ends.b.xy]],x=p.map(q=>q[1]),y=p.map(q=>q[2]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);s=Math.min((W-90)/Math.max(b-a,1800),(H-190)/Math.max(d-c,1800));ox=(a+b)/2;oy=(c+d)/2-8/s}
 const where=(d,m)=>{if(!d)return null;const k=d.key;if(m>=d.min)return k.at(-1).slice(1);let i=1;while(i<k.length-1&&k[i][0]<m)i++;const[a,b]=[k[i-1],k[i]],f=b[0]>a[0]?Math.max(0,Math.min(1,(m-a[0])/(b[0]-a[0]))):1;return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
 function draw(){
  const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const first=!W||w!==W||h!==H;W=w;H=h;if(first)fit();
@@ -103,29 +103,28 @@ function draw(){
  cx.beginPath();flat(BASE.outline);cx.closePath();cx.fillStyle=halo;cx.fill();
  BASE.roads.forEach((R,i)=>{cx.beginPath();for(const p of R)flat(p);cx.strokeStyle=dk?'#8b95a7':'#8a8f99';cx.globalAlpha=[.2,.24,.28,.32][i];cx.lineWidth=[.7,.8,1,1.3][i];cx.stroke()});
  if(!L)return;
- for(const[m,wd,a]of[['trunk',1.2,.3],['suburban',1.4,.4],['metro',2.4,.4]])for(const l of chosen(show==='old'))if(l.mode===m){cx.beginPath();flat(l.path);cx.globalAlpha=a;cx.lineWidth=wd;cx.strokeStyle=colour(l);cx.setLineDash(m==='suburban'?[6,5]:[]);cx.stroke()}
+ for(const[m,wd,a]of[['trunk',1.2,.3],['express',1.6,.5],['suburban',1.4,.4],['metro',2.4,.4]])for(const l of chosen(show))if(l.mode===m){cx.beginPath();flat(l.path);cx.globalAlpha=a;cx.lineWidth=wd;cx.strokeStyle=colour(l);cx.setLineDash(m==='suburban'?[6,5]:[]);cx.stroke()}
  cx.setLineDash([]);cx.globalAlpha=1;
- const other=trip[show==='old'?'new':'old'],me=trip[show];
- if(other){cx.beginPath();pts(other.key.map(k=>[k[1],k[2]]));cx.strokeStyle=halo;cx.lineWidth=7;cx.stroke();cx.setLineDash([2,8]);cx.strokeStyle=dk?'#c3cad6':'#5d6470';cx.lineWidth=4;cx.stroke();cx.setLineDash([])}
+ const me=trip[show];
+ for(const k of K)if(k!==show&&trip[k]){cx.beginPath();pts(trip[k].key.map(q=>[q[1],q[2]]));cx.strokeStyle=halo;cx.lineWidth=7;cx.stroke();cx.setLineDash([2,8]);cx.strokeStyle=DOT[k];cx.lineWidth=3;cx.globalAlpha=.8;cx.stroke();cx.globalAlpha=1;cx.setLineDash([])}
  if(me){cx.beginPath();pts(me.key.map(k=>[k[1],k[2]]));cx.strokeStyle=halo;cx.lineWidth=11;cx.stroke();cx.strokeStyle=I;cx.setLineDash([1,7]);cx.lineWidth=4;cx.stroke();cx.setLineDash([]);
   for(const x of me.steps)if(x.g){cx.beginPath();pts(x.pts);cx.strokeStyle=I;cx.lineWidth=9;cx.stroke();cx.strokeStyle=x.g.bmtc?'#d7141a':colour(x.g.line);cx.lineWidth=6;cx.stroke()}}
  const box=[],label=(n,x,y,b)=>{cx.font=(b?'800 14':'600 13')+'px Figtree,sans-serif';const w=cx.measureText(n).width;for(const[dx,dy]of[[12,5],[-w-12,5],[-w/2,-14],[-w/2,26]]){const a=[x+dx-2,y+dy-12,x+dx+w+2,y+dy+4];if(a[0]<4||a[2]>W-4||a[1]<50||a[3]>H-66||box.some(c=>a[0]<c[2]&&a[2]>c[0]&&a[1]<c[3]&&a[3]>c[1]))continue;box.push(a);cx.lineWidth=4;cx.strokeStyle=halo;cx.strokeText(n,x+dx,y+dy);cx.fillStyle=I;cx.fillText(n,x+dx,y+dy);return}};
  const dot=(x,y,r,f,st,lw=2)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=f;cx.fill();cx.strokeStyle=st;cx.lineWidth=lw;cx.stroke()};
  if(me){const rides=me.steps.filter(x=>x.g);for(const x of rides)for(const q of[x.pts[0],x.pts.at(-1)])dot(X(q[0]),Y(q[1]),4.5,halo,I);rides.forEach((x,i)=>{if(i)label(x.from,X(x.pts[0][0]),Y(x.pts[0][1]))})}
  for(const[k,c]of[['a','#0a7a45'],['b','#d7141a']]){const x=X(ends[k].xy[0]),y=Y(ends[k].xy[1]);dot(x,y,13,c,'#fff',3);cx.fillStyle='#fff';cx.font='800 14px Figtree,sans-serif';cx.textAlign='center';cx.fillText(k.toUpperCase(),x,y+5);cx.textAlign='left';box.push([x-14,y-14,x+14,y+14])}
- if(t>0)for(const[k,n,c]of[['old','Today','#5d6470'],['new','New','#0a5cff']]){const q=where(trip[k],t);if(q){const x=X(q[0]),y=Y(q[1]),w=(cx.font='800 13px Figtree,sans-serif',cx.measureText(n).width);dot(x,y,8,c,'#fff',3);const up=k==='new'?-30:14;cx.beginPath();cx.roundRect(x-w/2-7,y+up,w+14,20,6);cx.fillStyle=c;cx.fill();cx.fillStyle='#fff';cx.fillText(n,x-w/2,y+up+14)}}
+ if(t>0)K.forEach((k,ix)=>{const n=NAME[k],c=DOT[k],q=where(trip[k],t);if(q){const x=X(q[0]),y=Y(q[1]),w=(cx.font='800 13px Figtree,sans-serif',cx.measureText(n).width);dot(x,y,8,c,'#fff',3);const up=[14,-30,36,-52][ix];cx.beginPath();cx.roundRect(x-w/2-7,y+up,w+14,20,6);cx.fillStyle=c;cx.fill();cx.fillStyle='#fff';cx.fillText(n,x-w/2,y+up+14)}})
 }
 const hint=()=>{$('hint').textContent=active==='a'?'Tap the map to set your start':'Tap the map to set your destination';document.querySelector('.f.a').classList.toggle('on',active==='a');document.querySelector('.f.b').classList.toggle('on',active==='b')};
 const inputs=()=>{$('from').value=ends.a.name;$('to').value=ends.b.name};
 const nearest=p=>{let b=1e9,n='';for(const q of places){const d=dist(q.xy,p);if(d<b){b=d;n=q.name}}return b<60?n:'Near '+n};
 function set(k,xy,name){ends[k]={xy,name:name||nearest(xy)};inputs();active=k==='a'?'b':'a';later(true)}
-function stop(){cancelAnimationFrame(playing);playing=0;$('go').textContent=t>0&&t<+$('clock').max?'Continue':'Play both trips'}
-function tick(v){t=v;$('clock').value=v;const a=[];if(trip.new&&v>=trip.new.min)a.push('new');if(trip.old&&v>=trip.old.min)a.push('old');$('mins').textContent=Math.floor(v)+' min';$('hint').textContent=a.length===2?'Both trips have arrived':a[0]==='new'?'The new route has arrived. Today’s is still going.':a[0]==='old'?'Today’s route has arrived first.':'Minute '+Math.floor(v);draw()}
+function stop(){cancelAnimationFrame(playing);playing=0;$('go').textContent=t>0&&t<+$('clock').max?'Continue':'Play all trips'}
+function tick(v){t=v;$('clock').value=v;const a=K.filter(k=>trip[k]&&v>=trip[k].min),all=K.filter(k=>trip[k]);$('mins').textContent=Math.floor(v)+' min';$('hint').textContent=a.length&&a.length===all.length?'All trips have arrived':a.length?NAME[a[0]]+(a.length>1?' and '+(a.length-1)+(a.length===2?' other':' others'):'')+' arrived first. The rest are still going.':'Minute '+Math.floor(v);draw()}
 $('go').onclick=()=>{if(playing)return stop();const end=+$('clock').max;if(t>=end)t=0;let last=performance.now();$('go').textContent='Pause';const f=now=>{const v=Math.min(end,t+(now-last)/1000*end/14);last=now;tick(v);if(v<end)playing=requestAnimationFrame(f);else{playing=0;stop()}};playing=requestAnimationFrame(f)};
 $('clock').oninput=e=>{if(playing)stop();tick(+e.target.value);stop()};
-$('pick-old').onclick=()=>{show='old';panel();draw()};$('pick-new').onclick=()=>{show='new';panel();draw()};
+for(const k of K)$('pick-'+k).onclick=()=>{show=k;panel();draw()};
 $('swap').onclick=()=>{[ends.a,ends.b]=[ends.b,ends.a];inputs();later(true)};$('at').onchange=()=>later(false);
-for(const g of['bmtc','buses','pipeline','links'])$('g-'+g).onchange=()=>{show='new';later(false)};
 for(const[id,k]of[['from','a'],['to','b']]){const el=$(id),ul=el.parentNode.querySelector('.sug');let sel=-1,found=[];
  const close=()=>{ul.hidden=true;sel=-1},choose=i=>{const p=found[i];if(p){close();el.blur();set(k,p.xy,p.name)}};
  el.onfocus=()=>{active=k;hint();el.select()};
@@ -145,7 +144,7 @@ const ro=new ResizeObserver(draw);ro.observe(cv);const theme=()=>{if(L)panel();d
 inputs();
 const get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()});
 Promise.all([get('lines.json'),get('timetable.json').then(async j=>{const b=Uint8Array.from(atob(j.gzip),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()})]).then(([lines,buf])=>{
- L=lines.filter(l=>l.group!=='zero');BUS=S.unpack(buf);const seen=new Map();const add=(name,xy,n)=>{if(!name)return;const k=name.toLowerCase(),p=seen.get(k);p?p.n+=n:seen.set(k,{name,low:k,xy,n})};
+ L=lines;BUS=S.unpack(buf);const seen=new Map();const add=(name,xy,n)=>{if(!name)return;const k=name.toLowerCase(),p=seen.get(k);p?p.n+=n:seen.set(k,{name,low:k,xy,n})};
  for(const l of lines)if(l.mode==='metro'||l.mode==='suburban')for(const p of l.stations)add(p[0],[p[2],p[3]],40);const use=new Uint32Array(BUS.xy.length);for(const i of BUS.conn.frm)use[i]++;BUS.names.forEach((n,i)=>add(n,BUS.xy[i],use[i]/10));places=[...seen.values()];
  plan()}).catch(e=>{console.error(e);$('hint').textContent='The timetable didn’t load. If you opened this file directly, run: python -m http.server -d docs'});
 document.fonts?.ready.then(draw);
