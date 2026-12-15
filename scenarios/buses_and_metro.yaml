@@ -1,0 +1,36 @@
+title: Better buses and more metro
+# Keeps every existing and planned line, then adds four links that avoid the centre.
+extends: official_plan
+remove: [MG]    # becomes the western end of N1
+lines:
+  - id: N1
+    name: Cross-city
+    mode: metro
+    colour: "#00a3a3"
+    spacing: 1250
+    new: true
+    via: [Kadabagere, Herohalli, Sunkadakatte, Sumanahalli, Hosahalli, "~KR Market", Town Hall, "~Shanthinagar", "~Austin Town", Domlur, HAL, Marathahalli, Kundalahalli Gate, Varthur Kodi, Hope Farm]
+
+  - id: N2
+    name: East crosstown
+    mode: metro
+    colour: "#111111"
+    spacing: 1200
+    new: true
+    via: [Kothanur, Hennur, Kammanahalli, Banaswadi, "~Baiyappanahalli", "~Indiranagar", Domlur, Ejipura, Koramangala, Silk Board, Bommanahalli, Begur, "~Hulimavu"]
+
+  - id: N3
+    name: West crosstown
+    mode: metro
+    colour: "#8a5a2b"
+    spacing: 1200
+    new: true
+    via: [Vidyaranyapura, BEL Circle, Mathikere, Yeshwanthpur, Mahalakshmi, Basaveshwaranagar, Vijayanagar, "~Hosakerehalli", Kathriguppe, Uttarahalli, "~Konanakunte"]
+
+  - id: N4
+    name: Ring closer
+    mode: metro
+    colour: "#ef7d1a"
+    spacing: 1200
+    new: true
+    via: [JP Nagar 4th, "~Silk Board"]

@@ -1,0 +1,56 @@
+title: Better buses and the official metro plan
+# Adds what's already being built, approved or proposed. This is the control: it shows what
+# the city gets without any of the new links in buses_and_metro.
+extends: better_buses
+remove: [purple, green, yellow, pink_open]
+lines:
+  - {use: purple}
+  - {use: green}
+  - {use: yellow}
+  - {use: pink}    # tunnel section due 2027
+  - {use: blue}    # due from late 2027
+  - id: OR
+    name: Orange Line
+    mode: metro
+    colour: "#ef7d1a"
+    spacing: 1400
+    via: [JP Nagar 4th, "~Sarakki", Kathriguppe, Nayandahalli, Nagarbhavi, Sumanahalli, Laggere, Goraguntepalya, BEL Circle, Hebbal]
+
+  - id: RE
+    name: Red Line
+    mode: metro
+    colour: "#d7263d"
+    spacing: 1300
+    via: [Sarjapur, Dommasandra, Carmelaram, Ibbalur, Agara, Koramangala, Dairy Circle, Wilson Garden, Shanthinagar, Corporation, Vidhana Soudha, Basaveshwara Circle, Mekhri Circle, Hebbal]
+
+  - id: MG
+    name: Magadi Road Line
+    mode: metro
+    colour: "#00a3a3"
+    spacing: 1250
+    via: [Kadabagere, Herohalli, Sunkadakatte, Sumanahalli, Hosahalli]
+
+  # suburban rail, using existing railway corridors
+  - id: S1
+    name: Sampige, City–Devanahalli
+    mode: suburban
+    colour: "#6b7280"
+    via: [KSR City, Malleswaram station, Yesvantpur station, Lottegollahalli, Kodigehalli, Yelahanka Jn, Bettahalasuru, Doddajala, KIA Halt, Devanahalli]
+
+  - id: S2
+    name: Mallige, Baiyappanahalli–Chikkabanavara
+    mode: suburban
+    colour: "#6b7280"
+    via: [Baiyappanahalli station, Banaswadi station, Nagawara Halt, Hebbal station, Lottegollahalli, Yesvantpur station, Jalahalli Halt, Chikkabanavara station]
+
+  - id: S3
+    name: Parijata, Kengeri–Whitefield
+    mode: suburban
+    colour: "#6b7280"
+    via: [Kengeri station, Jnanabharathi, Nayandahalli station, KSR City, Cantonment station, Bangalore East, Baiyappanahalli station, KR Puram station, Hoodi Halt, Whitefield station]
+
+  - id: S4
+    name: Kanaka, Heelalige–Rajanukunte
+    mode: suburban
+    colour: "#6b7280"
+    via: [Heelalige, Carmelaram station, Bellandur Road, Marathahalli Halt, Channasandra, Thanisandra station, Yelahanka Jn, Rajanukunte]

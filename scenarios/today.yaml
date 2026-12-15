@@ -1,0 +1,8 @@
+title: Today
+# The four open metro lines and BMTC's published weekday timetable.
+bmtc_today: true
+lines:
+  - {use: purple, headway: 5}
+  - {use: green, headway: 6}
+  - {use: yellow, headway: 8}
+  - {use: pink_open, headway: 10}

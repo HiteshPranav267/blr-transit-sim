@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bengaluru transit redesign</title>
+<meta name="claude:search" content="Interactive explainer and map of Bengaluru public transport. It shows why bus and metro trips are slow today and compares three changes: better buses, better buses plus new metro lines, and a network designed from zero. Pick two places to compare trip times, tap any line to see it, and read plain-language explanations with diagrams. White page with coloured metro lines, like a transit map.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--dim:light-dark(#555b66,#a9b0bd);--line:light-dark(#dfe2e7,#2a303b);--soft:light-dark(#f3f3f1,#171b23);--acc:light-dark(#d7141a,#ff5a52);--key:light-dark(#111,#f3f4f6);--keyt:light-dark(#fff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2{font-weight:800;line-height:1.07;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,48px);max-width:34ch}h2{font-size:clamp(25px,3vw,36px);max-width:26ch}h3{font-size:18px;font-weight:800;margin:0 0 4px}
+p{max-width:68ch;margin:12px 0}.dim{color:var(--dim)}.sm{font-size:14px}
+button,select{font:inherit;color:inherit}:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding-top:clamp(20px,2.6vw,36px);padding-bottom:20px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 14px}
+.tabs button{border:2px solid var(--line);background:none;border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;min-height:64px;line-height:1.25}
+.tabs b{display:block;font-weight:800}.tabs span{font-size:13px;color:var(--dim)}
+.tabs button[aria-pressed=true]{background:var(--key);color:var(--keyt);border-color:var(--key)}.tabs button[aria-pressed=true] span{color:inherit;opacity:.8}
+.work{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.map{position:relative;background:var(--soft);border-radius:14px;overflow:hidden;height:clamp(520px,82vh,800px)}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom button{width:44px;height:44px;border:0;border-radius:10px;background:var(--bg);font-weight:800;font-size:20px;cursor:pointer;box-shadow:0 1px 4px #0004}
+.zoom #zr{font-size:13px}
+#tip{position:absolute;pointer-events:none;background:var(--key);color:var(--keyt);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.3;max-width:220px;display:none}
+.key{position:absolute;left:10px;bottom:10px;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.7;max-width:calc(100% - 20px)}
+.key i{display:inline-block;width:24px;margin-right:8px;vertical-align:middle;border-top:4px solid var(--ink)}
+.key label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:30px}.key input{width:18px;height:18px;margin:0;accent-color:#0a5cff}
+.side{display:flex;flex-direction:column;gap:18px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.figs b{display:block;font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1.1}.figs span{font-size:14px;color:var(--dim);line-height:1.35;display:block}
+.od{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px;align-items:end}.od label{font-size:14px;color:var(--dim)}
+.od select{width:100%;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px;color:var(--ink)}
+.btn{height:44px;border:2px solid var(--line);background:none;border-radius:10px;cursor:pointer;font-weight:600;padding:0 14px}
+.od .btn{padding:0}.pt{position:relative}.pt input{width:100%;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 8px 0 36px}.pt i{position:absolute;left:9px;bottom:11px;width:22px;height:22px;border-radius:50%;background:#0a7a45;color:#fff;font:800 13px/22px Figtree,sans-serif;text-align:center}.pt.b i{background:#d7141a}.pt.on input{border-color:var(--ink)}
+.sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:2px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003}.sug button{width:100%;text-align:left;border:0;background:none;padding:8px;min-height:44px;border-radius:7px;cursor:pointer}.sug button:hover,.sug [aria-selected=true]{background:var(--soft)}
+.bars{display:grid;gap:7px;margin:12px 0}.bars div.r{display:grid;grid-template-columns:116px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:15px}
+.bars .t{height:20px;background:var(--soft)}.bars .t i{display:block;height:100%;background:var(--dim);opacity:.55}.bars .on .t i{background:var(--acc);opacity:1}.bars .on{font-weight:800}.bars em{font-style:normal;text-align:right}
+ol.legs{list-style:none;margin:8px 0;padding:0;font-size:15px}ol.legs li{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:10px;padding:5px 0}ol.legs i{border-radius:3px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.map{height:min(78vh,660px)}}
+@media(max-width:640px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.map{height:520px}.key{font-size:13px;line-height:1.5}}
+</style>
+<header class="band top"><div class="in">
+<h1>How Bengaluru’s buses and metro could get people there faster</h1>
+<p>Crossing Bengaluru by public transport is slow. Most buses come rarely, and most lines head for the city centre even when you don’t need to go there. This map shows the network today and three ways to change it. Choose one to see what it looks like and how long trips would take.</p>
+<div class="tabs" role="group" aria-label="Choose a network" id="tabs"></div>
+<div class="work">
+<div><div class="map"><canvas id="cv" role="img" aria-label="Map of the selected Bengaluru transit network"></canvas>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset the map view">Fit</button></div>
+<div class="key" id="key"></div><div id="tip"></div></div></div>
+<div class="side">
+<div><h3 id="nt">Loading the map…</h3><p id="nd" style="margin:0"></p></div>
+<div class="figs" id="figs"></div>
+<div><h3>Try a trip</h3><p class="sm dim" style="margin:0 0 8px">Tap any two points on the map, or type a stop name.</p>
+<div class="od"><div class="pt a"><label for="fr">Start</label><i>A</i><input id="fr" autocomplete="off"><ul class="sug" hidden></ul></div><button class="btn" id="sw" aria-label="Swap start and destination">⇄</button><div class="pt b"><label for="to">Destination</label><i>B</i><input id="to" autocomplete="off"><ul class="sug" hidden></ul></div></div>
+<p class="sm dim" id="say" role="status" style="margin:8px 0 0">Loading the timetable…</p>
+<div class="bars" id="tb"></div><ol class="legs" id="legs"></ol>
+<button class="btn" id="show" aria-pressed="false">Show this trip on the map</button></div>
+</div></div></div></header>
+
+<style>
+.red{background:#d7141a;color:#fff}.red h2{max-width:24ch}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:28px}
+.four b{display:block;font-size:clamp(38px,5vw,62px);font-weight:800;line-height:1}.four span{display:block;margin-top:8px;line-height:1.4}
+@media(max-width:800px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.lead{margin:14px 0 0;font-size:17px}.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:26px}@media(max-width:760px){.ideas{grid-template-columns:minmax(0,1fr)}}
+.ideas svg{width:100%;height:auto;display:block;margin:0 0 14px;background:var(--soft);border-radius:12px}
+.wait{background:var(--soft);border-radius:12px;padding:22px 20px;margin:0 0 14px;display:grid;gap:16px;align-content:center}.wait .t{height:26px;background:var(--bg);margin-top:4px}.wait i{display:block;height:100%;background:var(--dim)}.wait .g i{background:#d7141a}
+.ex{display:grid;gap:16px;margin-top:22px}.ex .bar{display:flex;height:40px;gap:2px;margin-top:4px}.ex .bar span{overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600;color:#fff;padding:9px 6px;line-height:1.5}.ex .bar .w{background:var(--line);color:var(--ink)}
+</style>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);margin-top:8px}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.ln{display:grid;gap:0;margin:0;padding:0;list-style:none}.ln li{border-top:1px solid var(--line)}
+.ln button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;width:100%;background:none;border:0;padding:11px 0;text-align:left;cursor:pointer;min-height:44px}
+.ln button:hover b{text-decoration:underline}.ln i{border-radius:4px;width:10px;height:100%;min-height:24px}.ln b{font-weight:800;display:block;line-height:1.3}.ln span{font-size:15px;color:var(--dim);display:block;line-height:1.45}.ln em{font-style:normal;font-weight:600;white-space:nowrap}
+.alt{background:var(--soft)}#lnbus{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-content:start}@media(max-width:560px){#lnbus{grid-template-columns:minmax(0,1fr)}}
+</style><style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:26px}.steps>div{border-top:8px solid #d7141a;padding:16px 20px 0 0}.steps>div:nth-child(2){border-color:#1d6fd1}.steps>div:nth-child(3){border-color:#ef7d1a}.steps>div:nth-child(4){border-color:#00a3a3}.steps p{margin:6px 0 0;font-size:15.5px}.steps small{font-size:14px;color:var(--dim)}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}}@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+.cost{display:grid;gap:14px;margin-top:22px}.cost .r{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:14px;align-items:center}.cost .t{display:flex;align-items:center;gap:10px}.cost i{height:34px;background:#d7141a;flex:none}.cost .m i{background:#00a3a3}@media(max-width:600px){.cost .r{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section class="band red"><div class="in"><h2>Why trips take so long today</h2>
+<p class="lead">Most people already live near a bus stop. The trouble starts after they reach it.</p>
+<div class="four"><div><b>92%</b><span>of residents live within 500 m of a bus stop, about a 7-minute walk.</span></div>
+<div><b>1%</b><span>of bus routes come every 10 minutes or better: 47 out of 4,922 route versions in the timetable.</span></div>
+<div><b>72%</b><span>of routes run four times a day or less in each direction. You have to plan your day around them.</span></div>
+<div><b>53%</b><span>of bus trips pass Majestic, KR Market or Shivajinagar, three crowded hubs in the old centre.</span></div></div>
+<p style="margin-top:26px">The metro is quick once you’re on it, but only 32% of residents live within 1 km of a station that’s open now.</p></div></section>
+
+<section class="band"><div class="in"><h2>Two simple ideas fix most of this</h2>
+<div class="ideas"><div>
+<svg viewBox="0 0 560 250" role="img" aria-label="Left: lines that all meet in one centre, so a trip between two outer areas goes in and back out. Right: lines that cross in many places, so the same trip is direct.">
+<g fill="none" stroke="var(--dim)" stroke-width="5" stroke-linecap="round"><path d="M140 112V25M140 112L222 70M140 112L222 160M140 112V200M140 112L58 160M140 112L58 70"/><path d="M350 60H500M350 112H500M350 164H500M370 30V195M425 30V195M480 30V195"/></g>
+<g fill="none" stroke="#d7141a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M222 70L140 112L222 160"/><path d="M480 60V164"/></g>
+<g fill="var(--bg)" stroke="var(--ink)" stroke-width="4"><circle cx="222" cy="70" r="9"/><circle cx="222" cy="160" r="9"/><circle cx="480" cy="60" r="9"/><circle cx="480" cy="164" r="9"/></g>
+<g fill="var(--ink)" font-size="17" font-weight="600" text-anchor="middle"><text x="140" y="235">Everything meets in the centre</text><text x="425" y="235">Lines cross in many places</text></g></svg>
+<h3>Let lines cross outside the centre</h3><p>When every line runs to one hub, going between two neighbouring suburbs means travelling in and back out. If lines cross in many places, like streets in a grid, you can go more directly and change wherever suits you.</p></div>
+<div><div class="wait" style="min-height:210px"><div>A bus every hour: 30 minutes’ wait on average<div class="t"><i style="width:100%"></i></div></div><div class="g">A bus every 10 minutes: 5 minutes’ wait<div class="t"><i style="width:16.7%"></i></div></div><div class="g">A bus every 4 minutes: 2 minutes’ wait<div class="t"><i style="width:6.7%"></i></div></div></div>
+<h3>Run fewer routes, much more often</h3><p>If you turn up without checking a timetable, you wait about half the gap between buses. Thousands of rare routes mean long waits. Fewer, frequent ones mean you can just walk out and go, and changing buses stops being a risk.</p></div></div></div></section>
+
+<section class="band alt"><div class="in"><h2>See the difference on one trip: <span id="exn">Banashankari to Marathahalli</span></h2>
+<p>Coloured blocks are time spent riding. Grey is walking, waiting and changing. The numbers are minutes. Set any two points on the map at the top and this updates too.</p>
+<div class="ex" id="ex"></div></div></section>
+
+<section class="band"><div class="in"><h2>Better buses: the quickest and cheapest change</h2>
+<div class="two"><div>
+<p>The metro stays exactly as it is. The buses are reorganised into two kinds of route.</p>
+<p><b>Main routes</b> run straight along the big roads every 4 minutes, in a lane that cars can’t use. There are 19. One circles the Outer Ring Road, others cross the city, and an airport express runs every 10 minutes.</p>
+<p><b>Local routes</b> come every 10 minutes and link neighbourhoods to the main routes and the metro. There are 123, all following roads BMTC buses already use.</p>
+<p><b>What changes:</b> people living near a frequent bus go from 65% to 83%. The average trip drops from 69 to 64 minutes.</p>
+<p><b>Are there enough buses?</b> This needs about 1,860 on the road at a time. BMTC already runs 6,272 services a day, so the rest can add space on crowded routes and serve the outskirts.</p>
+<p><b>The downside:</b> some people lose a direct bus and have to change. On test trips between 26 major places, about 1 in 40 gets slower by more than two minutes, while nearly two-thirds get faster. And if traffic eased enough for ordinary buses to average 21 km/h, today’s direct routes would do just as well.</p>
+<p class="dim">Tap a route to see it on the map.</p></div>
+<ul class="ln" id="lnbus"></ul></div></div></section>
+
+<section class="band alt"><div class="in"><h2>Better buses and more metro: fill the gaps, demolish nothing</h2>
+<div class="two"><div>
+<p>Buses can only do so much over long distances. This version keeps every metro line that’s open, finishes the ones being built or planned, and adds four new links.</p>
+<p><b>Already coming:</b> the Pink Line tunnel and the Blue Line are under construction. The Orange Line is approved and the Red Line is proposed. Blue and Orange together make most of a ring around the city.</p>
+<p><b>Still missing:</b> ways to cross the city without passing through the centre. The four new links, about 85 km in total, do that.</p>
+<p><b>What changes:</b> people living within 1 km of a station go from 32% to 73%, counting the planned suburban trains. The average trip drops to 53 minutes.</p>
+<p>Most of that comes from finishing what’s already planned and fixing the buses, which gets to 56 minutes. The four new links save about 3 more.</p></div>
+<ul class="ln" id="lnfix"></ul></div></div></section>
+
+<section class="band"><div class="in"><h2>Starting from zero: what an ideal network might look like</h2>
+<div class="two"><div>
+<p>This is a thought experiment. Suppose no metro had been built yet. Where should the lines go?</p>
+<p><b>First, a full circle</b> along the Outer Ring Road, where many of the big offices are. In reality the metro began in the old centre, and the first trains along the ring road’s tech corridor aren’t due until late 2027.</p>
+<p><b>Then seven lines across it.</b> They meet the circle and each other at 28 stations, so there’s nearly always a short way round. Today’s open metro has three places to change lines.</p>
+<p><b>What changes:</b> the average trip would be 51 minutes, only 2 less than keeping today’s metro and adding to it.</p>
+<p><b>So there’s little reason to wish for a fresh start.</b> Both versions use roughly the same length of metro, around 335 km. Building on what exists gets nearly the same result.</p></div>
+<ul class="ln" id="lncs"></ul></div></div></section>
+
+<section class="band alt"><div class="in"><h2>A sensible order to do it in</h2>
+<div class="steps"><div><small>Years 1–2</small><h3>Fix the buses</h3><p>Mark bus lanes, launch the main and local routes, and let one ticket cover bus and metro.</p></div>
+<div><small>2027–28</small><h3>Finish the lines being built</h3><p>Open the Pink tunnel and Blue Line, with short covered walks between lines at the busy stations.</p></div>
+<div><small>By about 2031</small><h3>Complete the circle</h3><p>Open the Orange Line and add a 2.6 km link from JP Nagar to Silk Board, so trains can run all the way round.</p></div>
+<div><small>After that</small><h3>Build the cross-city lines</h3><p>The east and west crosstown lines come first in these tests. Crowding on the main bus routes will show whether that’s right.</p></div></div>
+<h3 style="margin-top:38px">Why buses come first: rough building cost, in ₹ crore</h3>
+<div class="cost"><div class="r"><span>425 km of simple bus lanes</span><div class="t"><i style="width:4px"></i><b>about 360</b></div></div>
+<div class="r m"><span>85 km of new metro</span><div class="t"><i style="width:min(62%,600px)"></i><b>30,000–66,000</b></div></div></div>
+<p class="dim sm">The bus figure assumes every lane costs what the earlier Outer Ring Road lane did: ₹14.3 crore for 17 km. Good stations and safer junctions would cost several times more, still far below the metro. The metro range runs from all-elevated to partly underground.</p></div></section>
+
+<section class="band"><div class="in"><h2>Where the numbers come from</h2>
+<div class="two"><div><h3>Real data</h3><p>Bus routes and times come from an open copy of BMTC’s timetable, dated 4 December 2026. The number of people in each area comes from the 2011 census, the latest one with this detail. Suburbs that have grown since, such as Whitefield, are undercounted.</p>
+<h3 style="margin-top:20px">How trip times are worked out</h3><p>For the averages, a program picks 400 homes at random, with more from crowded areas, and plans a trip from each to 26 major places: 10,400 trips per network. They leave between 8:30 and 9:30 am. It takes the fastest option and counts walking, waiting and changing. A trip with no route, or over two hours, counts as two hours.</p></div>
+<div><h3>Assumptions</h3><p>Average speeds, stops included: 15 km/h for buses in traffic, 18 for buses in their own lane, 34 for metro and 45 for suburban trains. If ordinary buses managed 18 km/h, today’s average would be 65 minutes instead of 69, and the version with more metro would be 52 instead of 53.</p>
+<h3 style="margin-top:20px">What this can’t tell you</h3><p>It’s an idea to discuss, not an engineering plan. It doesn’t check how crowded vehicles would be, whether land is available or where tunnelling is possible. New and planned lines are drawn approximately, and suburban tracks are shown as straight lines between stations.</p></div></div>
+<p><a href="trip.html"><b>Open the full trip simulator</b></a>, with step-by-step directions and a side-by-side playback.</p>
+<p class="sm dim">Data: <a href="https://github.com/Vonter/bmtc-gtfs">BMTC timetable by Vonter</a> (ODbL), <a href="https://github.com/geohacker/namma-metro">metro lines by geohacker</a> (MIT), <a href="https://github.com/suvajit/opendata">2011 population by suvajit</a> (CC BY-SA). Bus services: <a href="https://www.deccanherald.com/amp/story/india/karnataka/bengaluru/bengaluru-coming-soon-audio-advertisements-on-300-bmtc-buses-4098158">Deccan Herald</a>. Metro costs: <a href="https://www.deccanherald.com/india/karnataka/bengaluru/metro-ph-3a-to-cost-rs-28-405-cr-35-funded-by-loans-3080860">Deccan Herald</a>. Bus lane cost: <a href="https://curlytales.com/bengalurus-bmtc-to-relaunch-bus-priority-lanes-on-orr-from-jan-heres-what-this-means-for-commuters">Curly Tales</a>.</p></div></section>
+
+<script src="basemap.js"></script><script src="map-data.js"></script><script src="sim.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NET={today:{b:'Today',s:'What runs now',n:'The network today',d:'Four metro lines are open. The red lines are bus roads: the bolder the red, the more buses use it. Notice how they bunch up towards the centre.',l:['op'],road:1},
+bus:{b:'Better buses',s:'Same metro, new bus network',n:'Same metro, better buses',d:'Bold red lines are main bus routes with a bus every 4 minutes. Thin red lines are local routes every 10 minutes.',l:['op','trunk','local']},
+fix:{b:'Buses + metro',s:'Keep every line, add the missing links',n:'Keep every metro line and add the missing links',d:'Thick coloured lines are the new metro links. Thinner coloured lines are already open, being built or planned.',l:['op','build','plan','new','rail','trunk','local']},
+clean:{b:'From zero',s:'If nothing had been built yet',n:'A network designed from zero',d:'A full circle around the city, with seven lines crossing it. Lines meet all over the city, so few trips need to go through Majestic.',l:['cs','rail','trunk','local']}};
+const DROP=new Set(['T1','T2','T7','T8','T12','T15']),WHY={OR:'Western half of the circle, along the Outer Ring Road. Approved.',RE:'Sarjapur to Hebbal through the centre. Awaiting central approval.',N1:'West to east: Magadi Road, KR Market, Domlur, HAL, Marathahalli, Hope Farm. The first 12 km are already approved. It gives Old Airport Road its first metro.',N2:'North to south through the east: Hennur, Banaswadi, Indiranagar, Koramangala, Silk Board, Begur. It meets six other lines.',N3:'North to south through the west: Vidyaranyapura, Yeshwanthpur, Vijayanagar, Hosakerehalli, Uttarahalli.',N4:'A short piece joining the Orange and Blue lines into one circle.',
+C0:'The full Outer Ring Road. This would be built first.',C1:'Whitefield, HAL, MG Road, Majestic, Magadi Road.',C2:'Airport, Hebbal, Majestic, Jayanagar, Kanakapura Road.',C3:'Peenya, Shivajinagar, Koramangala, Electronic City.',C4:'Hosakote, KR Puram, Indiranagar, KR Market, Kengeri.',C5:'Nagawara, Frazer Town, Trinity, Jayadeva, Gottigere.',C6:'Sarjapur, Koramangala, Chamarajpet, Vijayanagar, Peenya 2nd Stage.',C7:'Hennur, Indiranagar, Domlur, HSR Layout, Begur.'};
+const L=Object.fromEntries(D.L.map(l=>[l.i,l])),cv=$('cv'),cx=cv.getContext('2d');
+const dark=()=>getComputedStyle(document.documentElement).colorScheme==='dark'||(getComputedStyle(document.documentElement).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
+const ink=()=>getComputedStyle(document.body).color,col=l=>l.c==='#111111'?ink():l.c==='#7b2d8e'&&dark()?'#b266c9':l.c;
+let net='fix',hi=null,trip=false,reach=false,W=0,H=0,s0=1,z=1,ox=0,oy=0;
+const B=[-1880,2000,-2150,2700];
+const X=x=>W/2+(x-ox)*s0*z,Y=y=>H/2-(y-oy)*s0*z;
+const fit=()=>{z=1;ox=(B[0]+B[1])/2;oy=(B[2]+B[3])/2;s0=Math.min(W/(B[1]-B[0]),H/(B[3]-B[2]))};
+const vis=()=>D.L.filter(l=>NET[net].l.includes(l.s)&&!(net==='clean'&&DROP.has(l.i)));
+const poly=p=>{for(let i=0;i<p.length;i+=2)i?cx.lineTo(X(p[i]),Y(p[i+1])):cx.moveTo(X(p[i]),Y(p[i+1]))};
+const stroke=(p,c,w,a=1,d=[])=>{cx.globalAlpha=a;cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(d);cx.beginPath();poly(p);cx.stroke();cx.globalAlpha=1;cx.setLineDash([])};
+const MAJ=['Majestic','Whitefield','Airport','Hebbal','Silk Board','Kengeri','Electronic City','KR Puram','Yelahanka','Marathahalli','Banashankari','MG Road','Sarjapur','Kadabagere','Hosakote','Peenya','Indiranagar','Koramangala','Vidyaranyapura','Hulimavu','Nagarbhavi','Hennur'];
+const MXY={Whitefield:[1715,272],'Electronic City':[767,-1354],Yelahanka:[-55,1443],Kengeri:[-1248,-622]};
+const PLACE={Majestic:[-295,63],Airport:[1179,2533],Hebbal:[-81,803],'Silk Board':[247,-584],'KR Puram':[835,335],Marathahalli:[1096,-144],Banashankari:[-286,-602],'MG Road':[81,63],Peenya:[-725,695],Indiranagar:[420,92],Koramangala:[289,-367],Vidyaranyapura:[-442,1218],Hulimavu:[-41,-971],Nagarbhavi:[-939,-102],Hennur:[340,659]};for(const k in PLACE)MXY[k]??=PLACE[k];
+MXY.Sarjapur=[1991,-1206];MXY.Kadabagere=[-1633,211];MXY.Hosakote=[1992,1112];
+function draw(){
+ const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);if(!s0||draw.w!==W+'x'+H){draw.w=W+'x'+H;fit()}
+ const dk=dark(),I=ink(),k=Math.min(1.9,Math.pow(z,.45))*(W<480?.8:1);cx.lineJoin=cx.lineCap='round';
+ cx.beginPath();poly(BASE.outline);cx.closePath();cx.fillStyle=dk?'#1f2530':'#fff';cx.fill();
+ const V=vis(),N=NET[net],P=trip?T[net]:null,fade=P||hi;
+ if(reach){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const q=c.getContext('2d');q.setTransform(r,0,0,r,0,0);q.fillStyle='#0a5cff';for(const l of V)if(l.t&&l.s!=='trunk')for(const t of l.t){q.beginPath();q.arc(X(t[1]),Y(t[2]),100*s0*z,0,7);q.fill()}cx.globalAlpha=dk?.34:.17;cx.drawImage(c,0,0,W,H);cx.globalAlpha=1}
+ BASE.roads.forEach((R,i)=>{cx.beginPath();for(const p of R)poly(p);cx.strokeStyle=N.road?'#d7141a':(dk?'#8b95a7':'#8a8f99');cx.globalAlpha=(N.road?[.13,.28,.55,.95]:[.16,.2,.26,.3])[i]*(fade?.45:1);cx.lineWidth=(N.road?[.6,.9,1.4,2.4]:[.5,.6,.7,.8])[i]*k;cx.stroke()});cx.globalAlpha=1;
+ const f=l=>fade?(hi===l.i&&!P?1:.2):1;
+ for(const l of V)if(l.s==='local')stroke(l.p,'#d7141a',.9*k,.34*f(l));
+ for(const l of V)if(l.s==='trunk')stroke(l.p,'#d7141a',(hi===l.i?5:net==='bus'?2.6:1.5)*k,(net==='bus'?.95:.75)*f(l));
+ for(const l of V)if(l.s==='rail')stroke(l.p,dk?'#aab2c0':'#5d6470',2*k,f(l),[7*k,5*k]);
+ const halo=dk?'#1f2530':'#fff';
+ for(const g of ['op','build','plan','cs','new'])for(const l of V)if(l.s===g){const w=(g==='new'?5.6:g==='cs'?4.4:net==='today'||net==='bus'?4.2:2.8)*k*(hi===l.i?1.5:1);if(!fade||hi===l.i)stroke(l.p,halo,w+2.4*k);stroke(l.p,col(l),w,f(l),g==='build'||g==='plan'?[]:[])}
+ if(z>1.7||hi)for(const l of V)if(l.t&&(l.s!=='trunk')&&(z>1.7&&!fade||hi===l.i))for(const t of l.t){cx.beginPath();cx.arc(X(t[1]),Y(t[2]),2.6*k,0,7);cx.fillStyle=halo;cx.fill();cx.strokeStyle=I;cx.lineWidth=1.2;cx.stroke()}
+ const box=[],put=(n,x,y,b,f_)=>{const px=X(x),py=Y(y);if(px<-20||py<-10||px>W+20||py>H+10)return;cx.font=(b?'800 ':'500 ')+(b?(W<480?12:13.5):12)+'px Figtree,sans-serif';const w=cx.measureText(n).width;for(const[dx,dy]of[[7,4],[-w-7,4],[-w/2,-9],[-w/2,18]]){const a=[px+dx-2,py+dy-12,px+dx+w+2,py+dy+4];if(a[0]<2||a[2]>W-2||a[1]<2||a[3]>H-2)continue;if(box.some(c=>a[0]<c[2]&&a[2]>c[0]&&a[1]<c[3]&&a[3]>c[1]))continue;box.push(a);cx.lineWidth=4;cx.strokeStyle=halo;cx.globalAlpha=.92;cx.strokeText(n,px+dx,py+dy);cx.globalAlpha=1;cx.fillStyle=I;cx.fillText(n,px+dx,py+dy);return}if(f_)box.push([px,py,px,py])};
+ const kz=$('key').getBoundingClientRect(),cz=cv.getBoundingClientRect();box.push([kz.left-cz.left,kz.top-cz.top,kz.right-cz.left,kz.bottom-cz.top],[W-60,0,W,160]);
+ if(P){for(const g of P[1]){const l=L[g[0]],c=l?(l.s==='trunk'||l.s==='local'?'#d7141a':col(l)):'#d7141a';stroke(g[4],I,9*k);stroke(g[4],c,5.4*k)}
+  const a=['',ends.a.xy[0]/10,ends.a.xy[1]/10],b=['',ends.b.xy[0]/10,ends.b.xy[1]/10];for(const g of P[1]){const x=g[4][0],y=g[4][1];dot(x,y,4*k,I,halo)}
+  for(const g of P[1].slice(1))put(g[1],g[4][0],g[4][1],0);stroke([a[1],a[2],P[1][0]?.[4][0]??b[1],P[1][0]?.[4][1]??b[2]],I,3,1,[1,6]);const z_=P[1].at(-1)?.[4];if(z_)stroke([z_.at(-2),z_.at(-1),b[1],b[2]],I,3,1,[1,6])}
+ if(hi&&!P&&L[hi].t)for(const t of L[hi].t.filter((t,i,a)=>L[hi].s!=='trunk'||i%6===0||i===a.length-1))put(t[0],t[1],t[2],0);
+ if(!fade||z>1.6)for(const n of MAJ)if(MXY[n]){if(!fade)dot(MXY[n][0],MXY[n][1],3.2*k,halo,I);put(n,MXY[n][0],MXY[n][1],1)}
+ if(z>2.3&&!fade)for(const l of V)if(l.t&&l.s!=='trunk')for(const t of l.t)if(!MAJ.includes(t[0]))put(t[0],t[1],t[2],0);
+ pins();
+}
+function pins(){for(const[k,c]of[['a','#0a7a45'],['b','#d7141a']]){const x=X(ends[k].xy[0]/10),y=Y(ends[k].xy[1]/10);cx.beginPath();cx.arc(x,y,12,0,7);cx.fillStyle=c;cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke();cx.fillStyle='#fff';cx.font='800 13px Figtree,sans-serif';cx.textAlign='center';cx.fillText(k.toUpperCase(),x,y+4.5);cx.textAlign='left'}}
+function dot(x,y,r,f,s){cx.beginPath();cx.arc(X(x),Y(y),r,0,7);cx.fillStyle=f;cx.fill();cx.strokeStyle=s;cx.lineWidth=1.6;cx.stroke()}
+const K=['today','bus','fix','clean'];
+const S=globalThis.BLRSIM,ll=(lon,lat)=>[(lon-77.6)*108500,(lat-12.97)*110600],T={},nets={};
+const ends={a:{xy:ll(77.5736,12.9156),name:'Banashankari'},b:{xy:ll(77.701,12.957),name:'Marathahalli'}};
+let active='a',LN=null,BUS=null,places=[];
+const PID={purple:'PU',green:'GR',yellow:'YE',pink_open:'PKo',pink:'PKb',blue:'BL'};
+const linesFor=n=>LN.filter(l=>n==='today'?l.group==='open':n==='bus'?l.group==='open'||l.group==='buses':n==='fix'?l.id!=='pink_open'&&l.id!=='MG'&&l.group!=='zero':l.group==='zero'||l.mode==='suburban'||(l.group==='buses'&&!DROP.has(l.id))).map(l=>n==='fix'&&l.group==='open'?{...l,headway:4}:l);
+const netOf=n=>nets[n]??=S.build(linesFor(n),n==='today'?BUS:null);
+function solve(){if(!LN)return;for(const n of K){const N=netOf(n),p=S.typical(N,ends.a.xy,ends.b.xy,30600);T[n]=p?[Math.round(p.seconds/60),p.legs.map(g=>[g.line?PID[g.line.id]||g.line.id:g.bmtc,N.names[g.stops[0]],N.names[g.stops.at(-1)],Math.max(1,Math.round((g.times.at(-1)-g.times[0])/60)),S.track(N,g).flatMap(q=>[q[0]/10,q[1]/10])])]:null}}
+
+$('tabs').innerHTML=K.map(k=>`<button data-k="${k}" id="tab-${k}"><b>${NET[k].b}</b><span>${NET[k].s}</span></button>`).join('');
+function ui(){
+ const N=NET[net],S=D.ST[net];$('nt').textContent=N.n;$('nd').textContent=N.d;
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===net);
+ $('figs').innerHTML=`<div><b>${S.avg} min</b><span>average trip from home to a major place</span></div><div><b>${S.rail}%</b><span>of people live within 1 km of a train station</span></div><div><b>${S.bus}%</b><span>live near a bus that comes every 10 min or better</span></div>`;
+ $('key').innerHTML=({today:'<div><i style="border-color:#7b2d8e"></i>Metro open now</div><div><i style="border-color:#d7141a;border-top-width:3px"></i>Road with 600+ buses a day</div><div><i style="border-color:#d7141a;opacity:.35;border-top-width:2px"></i>Fewer buses</div>',bus:'<div><i style="border-color:#7b2d8e"></i>Metro open now</div><div><i style="border-color:#d7141a;border-top-width:3px"></i>Main bus, every 4 min</div><div><i style="border-color:#d7141a;opacity:.4;border-top-width:2px"></i>Local bus, every 10 min</div>',fix:'<div><i style="border-top-width:7px;border-color:#00a3a3"></i>New metro link</div><div><i style="border-color:#1d6fd1;border-top-width:3px"></i>Metro: open, being built or planned</div><div><i style="border-top-style:dashed;border-top-width:2px"></i>Suburban train</div><div><i style="border-color:#d7141a;border-top-width:2px"></i>Main bus route</div>',clean:'<div><i style="border-top-width:5px;border-color:#ef7d1a"></i>Metro</div><div><i style="border-top-style:dashed;border-top-width:2px"></i>Suburban train</div><div><i style="border-color:#d7141a;border-top-width:2px"></i>Main bus route</div>'})[net]+`<label><input type="checkbox" id="rc" ${reach?'checked':''}>Shade areas within 1 km of a station</label>`;
+ $('rc').onchange=e=>{reach=e.target.checked;draw()};
+ const Q=K.map(n=>T[n]),mx=Math.max(1,...Q.map(t=>t?t[0]:0)),some=Q.some(Boolean);
+ $('tb').innerHTML=some?K.map((n,i)=>`<div class="r ${n===net?'on':''}"><span>${NET[n].b}</span><div class="t"><i style="width:${Q[i]?Q[i][0]/mx*100:0}%"></i></div><em>${Q[i]?Q[i][0]+' min':'No route'}</em></div>`).join(''):LN?'<p>No route found. Try points closer to a bus stop or station.</p>':'';
+ const t=T[net];$('legs').innerHTML=t?t[1].map(g=>{const l=L[g[0]],m=l&&!['trunk','local'].includes(l.s),nm=l?(l.s==='local'?'Local bus':l.s==='trunk'?'Bus '+l.i+', '+l.n:l.s==='rail'?l.n.split(':')[0]+' suburban':l.n.replace(/ \(.*/,'')+(/line/i.test(l.n)?'':' Line')):'Bus '+g[0];return`<li><i style="background:${m?col(l):'#d7141a'}"></i><span><b>${esc(nm)}</b><br>${esc(g[1])} to ${esc(g[2])}</span><span>${g[3]} min</span></li>`}).join('')+'<li><i></i><span class="dim">The rest is walking and waiting</span></li>':'';
+ $('exn').textContent=ends.a.name+' to '+ends.b.name;
+ const ew=$('ex').clientWidth||600,lab=(t,m)=>{const px=m/mx*ew;return px>(t.length+3)*8.2+12?esc(t)+' '+m:px>30?m:''};
+ $('ex').innerHTML=some?K.map((n,i)=>{const t=Q[i];if(!t)return`<div><b>${NET[n].b}: no route</b></div>`;const ride=t[1].reduce((a,g)=>a+g[3],0),o=Math.max(0,t[0]-ride);return`<div><b>${NET[n].b}: ${t[0]} minutes</b><div class="bar" style="width:${t[0]/mx*100}%">`+t[1].map(g=>{const l=L[g[0]],m=l&&!['trunk','local'].includes(l.s),nm=m?l.n.replace(/ \(.*|:.*|,.*/g,'')+(l.s==='rail'?' train':' metro'):'Bus';return`<span title="${esc(nm)}, ${g[3]} min" style="flex:${g[3]} 1 0;background:${m?(l.c==='#111111'?'#111;box-shadow:inset 0 0 0 1px #888':l.c==='#e0b000'?'#8f6f00':l.c):'#d7141a'}">${lab(nm,g[3])}</span>`}).join('')+`<span class="w" style="flex:${o} 1 0">${lab('Walk, wait',o)}</span></div></div>`}).join(''):'';
+ $('show').setAttribute('aria-pressed',trip);$('show').textContent=trip?'Show the whole network':'Show this trip on the map';draw();
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){net=b.dataset.k;hi=null;ui()}};
+const say=()=>{$('say').textContent=active==='a'?'Tap the map to set the start (A)':'Tap the map to set the destination (B)';document.querySelector('.pt.a').classList.toggle('on',active==='a');document.querySelector('.pt.b').classList.toggle('on',active==='b')},fill=()=>{$('fr').value=ends.a.name;$('to').value=ends.b.name};
+const far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),nameAt=p=>{let b=1e9,n='';for(const q of places){const d=far(q.xy,p);if(d<b){b=d;n=q.name}}return b<60?n:'Near '+n};
+let job;const go=()=>{$('say').textContent='Finding the best routes…';clearTimeout(job);job=setTimeout(()=>{solve();ui();say()},30)};
+function setEnd(k,xy,name){ends[k]={xy,name:name||nameAt(xy)};active=k==='a'?'b':'a';fill();hi=null;trip=true;go()}
+$('sw').onclick=()=>{[ends.a,ends.b]=[ends.b,ends.a];fill();go()};
+$('show').onclick=()=>{trip=!trip;hi=null;ui()};
+for(const[id,k]of[['fr','a'],['to','b']]){const el=$(id),ul=el.parentNode.querySelector('.sug');let sel=-1,found=[];const close=()=>{ul.hidden=true;sel=-1},pick=i=>{const p=found[i];if(p){close();el.blur();setEnd(k,p.xy,p.name)}};
+ el.onfocus=()=>{active=k;if(LN)say();el.select()};
+ el.oninput=()=>{const q=el.value.trim().toLowerCase();sel=-1;found=q.length<2?[]:places.filter(p=>p.low.includes(q)).sort((a,b)=>(b.low.startsWith(q)-a.low.startsWith(q))||b.n-a.n).slice(0,7);ul.hidden=!found.length;ul.innerHTML=found.map((p,i)=>`<li><button type="button" data-i="${i}" id="${id}-opt-${i}">${esc(p.name)}</button></li>`).join('')};
+ el.onkeydown=e=>{if(e.key==='Escape')close();else if(e.key==='Enter'){e.preventDefault();pick(Math.max(sel,0))}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+found.length)%(found.length||1);[...ul.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-selected',i===sel))}};
+ ul.onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();pick(+b.dataset.i)}};ul.onclick=e=>{const b=e.target.closest('button');if(b&&!ul.hidden)pick(+b.dataset.i)};el.onblur=()=>setTimeout(()=>{close();fill()},150)}
+const list=(id,ids,n)=>{$(id).innerHTML=ids.map(i=>{const l=L[i];return`<li><button data-l="${i}" data-n="${n}"><i style="background:${l.s==='trunk'?'#d7141a':l.c==='#111111'?'var(--ink)':l.c}"></i><span><b style="color:var(--ink)">${esc(l.s==='trunk'?'Bus '+l.i+', '+l.n:l.n)}</b>${WHY[i]?esc(WHY[i]):l.s==='trunk'&&i==='T19'?'Every 10 minutes':''}</span><em>${Math.round(l.k*10)/10>=10?Math.round(l.k):l.k} km</em></button></li>`}).join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;net=b.dataset.n;hi=b.dataset.l;trip=false;fit();ui();$('tabs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+list('lnfix',['N1','N2','N3','N4','OR','RE'],'fix');list('lnbus',D.L.filter(l=>l.s==='trunk').map(l=>l.i),'bus');list('lncs',['C0','C1','C2','C3','C4','C5','C6','C7'],'clean');
+const zm=(f,px=W/2,py=H/2)=>{const a=ox+(px-W/2)/(s0*z),b=oy-(py-H/2)/(s0*z);z=Math.max(1,Math.min(9,z*f));ox=a-(px-W/2)/(s0*z);oy=b+(py-H/2)/(s0*z);if(z===1)fit();cv.style.touchAction=z>1?'none':'pan-y';draw()};
+$('zi').onclick=()=>zm(1.5);$('zo').onclick=()=>zm(1/1.5);$('zr').onclick=()=>{hi=null;trip=false;zm(.01);ui()};
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zm(Math.exp(-e.deltaY*.01),e.offsetX,e.offsetY)},{passive:false});
+const pt=new Map();let pd=0,mv=0,grab=null,multi=false;const ux=p=>(p-W/2)/(s0*z)+ox,uy=p=>(H/2-p)/(s0*z)+oy;
+cv.onpointerdown=e=>{pt.set(e.pointerId,[e.offsetX,e.offsetY]);cv.setPointerCapture(e.pointerId);pd=0;if(pt.size>1){multi=true;grab=null;return}multi=false;mv=0;grab=['a','b'].find(k=>Math.hypot(X(ends[k].xy[0]/10)-e.offsetX,Y(ends[k].xy[1]/10)-e.offsetY)<18)||null;if(grab&&LN)cv.style.touchAction='none'};
+cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p){if(e.pointerType==='mouse')tip(e.offsetX,e.offsetY);return}const n=[e.offsetX,e.offsetY];
+ if(pt.size===2){pt.set(e.pointerId,n);const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zm(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;return}
+ mv+=Math.hypot(n[0]-p[0],n[1]-p[1]);if(grab&&LN){if(mv>5){ends[grab]={xy:[ux(n[0])*10,uy(n[1])*10],name:''};draw()}}else if(z>1||e.pointerType==='mouse'){ox-=(n[0]-p[0])/(s0*z);oy+=(n[1]-p[1])/(s0*z);draw()}pt.set(e.pointerId,n)};
+cv.onpointerup=e=>{pt.delete(e.pointerId);pd=0;if(pt.size||multi||!LN)return;if(grab&&mv>5)setEnd(grab,ends[grab].xy);else if(!grab&&mv<6)setEnd(active,[ux(e.offsetX)*10,uy(e.offsetY)*10])};cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};cv.onpointerleave=()=>{$('tip').style.display='none'};
+function tip(x,y){let b=16,h=null;const at=[];for(const l of vis())if(l.t)for(const t of l.t){const d=Math.hypot(X(t[1])-x,Y(t[2])-y)+(l.s==='trunk'?5:0);if(d<b){b=d;h=t}}
+ const T=$('tip');if(!h){T.style.display='none';return}for(const l of vis())if(l.t&&l.t.some(t=>Math.hypot(t[1]-h[1],t[2]-h[2])<30))at.push(l.s==='trunk'?l.i:l.n.replace(/ \(.*|:.*/,''));
+ T.textContent=h[0]+' · '+[...new Set(at)].join(', ');T.style.display='block';T.style.left=Math.min(x+14,W-T.offsetWidth-6)+'px';T.style.top=Math.max(6,y-T.offsetHeight-10)+'px'}
+const ro=new ResizeObserver(()=>{if(cv.clientWidth!==ro.w){ro.w=cv.clientWidth;ui()}else draw()});ro.observe(cv);new MutationObserver(ui).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',ui);
+document.fonts?.ready.then(draw);fill();ui();
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()});
+Promise.all([get('lines.json'),get('timetable.json').then(j=>{const b=Uint8Array.from(atob(j.gzip),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()})]).then(([l,buf])=>{LN=l;BUS=S.unpack(buf);const seen=new Map(),add=(name,xy,n)=>{if(!name)return;const k=name.toLowerCase(),p=seen.get(k);p?p.n+=n:seen.set(k,{name,low:k,xy,n})};for(const x of l)if(x.mode==='metro'||x.mode==='suburban')for(const p of x.stations)add(p[0],[p[2],p[3]],40);BUS.names.forEach((n,i)=>add(n,BUS.xy[i],1));places=[...seen.values()];go()}).catch(e=>{console.error(e);$('say').textContent='The trip planner didn’t load. Everything else on the page still works.'});
+}
+</script>
+</body></html>

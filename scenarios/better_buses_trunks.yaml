@@ -1,0 +1,99 @@
+title: Main bus routes only
+# The 19 main routes on their own. better_buses adds the local routes.
+extends: today
+bmtc_today: false
+lines:
+  - id: T1
+    name: Outer Ring Road loop
+    mode: trunk
+    via: [Silk Board, Agara, Ibbalur, Kadubeesanahalli, Marathahalli, Mahadevapura, KR Puram, Horamavu, Hennur, Nagawara, Hebbal, BEL Circle, Goraguntepalya, Laggere, Sumanahalli, Nagarbhavi, Nayandahalli, Kathriguppe, Banashankari, Jayadeva, Silk Board]
+
+  - id: T2
+    name: Old Madras Road
+    mode: trunk
+    via: [Hosakote, Medahalli, KR Puram, Tin Factory, Indiranagar, Halasuru, Shivajinagar]
+
+  - id: T3
+    name: Hennur Road
+    mode: trunk
+    via: [Bagalur, Kothanur, Hennur, Kammanahalli, Lingarajapuram, Frazer Town, Shivajinagar, Corporation]
+
+  - id: T4
+    name: Northern crosstown
+    mode: trunk
+    via: [Thanisandra, Nagawara, Sultanpalya, RT Nagar, Mekhri Circle, Yeshwanthpur, Peenya]
+
+  - id: T5
+    name: Ballari Road
+    mode: trunk
+    via: [Yelahanka New Town, Yelahanka, Jakkur, Hebbal, Mekhri Circle, Cantonment, Shivajinagar]
+
+  - id: T6
+    name: Vidyaranyapura–City
+    mode: trunk
+    via: [Vidyaranyapura, BEL Circle, Mathikere, Malleshwaram 18th, Malleshwaram, Majestic]
+
+  - id: T7
+    name: Magadi Road
+    mode: trunk
+    via: [Kadabagere, Herohalli, Sunkadakatte, Sumanahalli, Magadi Toll, Majestic]
+
+  - id: T8
+    name: Mysuru Road
+    mode: trunk
+    via: [Kengeri, RR Nagar, Nayandahalli, KR Market, Town Hall, Corporation, Richmond Circle]
+
+  - id: T9
+    name: Southern crosstown
+    mode: trunk
+    via: [Uttarahalli, Kathriguppe, Hanumanthanagar, Gandhi Bazaar, Ashoka Pillar, Wilson Garden, Adugodi, Koramangala, Ejipura, Domlur, Indiranagar]
+
+  - id: T10
+    name: JP Nagar–Sarjapur Road
+    mode: trunk
+    via: [Anjanapura, Konanakunte, Sarakki, JP Nagar 4th, Silk Board, HSR, Haralur, Kasavanahalli, Carmelaram]
+
+  - id: T11
+    name: Bannerghatta–Begur
+    mode: trunk
+    via: [Jigani, Gottigere, Hulimavu, Arekere, Bommanahalli, HSR, Agara]
+
+  - id: T12
+    name: Sarjapur Road
+    mode: trunk
+    via: [Sarjapur, Dommasandra, Carmelaram, Ibbalur, Agara, Koramangala, Adugodi, Shanthinagar]
+
+  - id: T13
+    name: Far-east link
+    mode: trunk
+    via: [Budigere Cross, Hope Farm, Varthur Kodi, Gunjur, Dommasandra, Chandapura, Electronic City]
+
+  - id: T14
+    name: Old Airport Road
+    mode: trunk
+    via: [ITPL, Kundalahalli, Kundalahalli Gate, Marathahalli, HAL, Domlur, Richmond Circle, Corporation, Majestic]
+
+  - id: T15
+    name: Hosur Road
+    mode: trunk
+    via: [Electronic City, Hosa Road, Kudlu Gate, Bommanahalli, Silk Board, Adugodi, Shanthinagar, Corporation]
+
+  - id: T16
+    name: Western crosstown
+    mode: trunk
+    via: [Peenya 2nd, Laggere, Rajajinagar, Malleshwaram 18th, Sadashivanagar, RT Nagar, Sultanpalya, Lingarajapuram, Banaswadi, Horamavu]
+
+  - id: T17
+    name: Nagarbhavi–Vijayanagar
+    mode: trunk
+    via: [Sunkadakatte, Nagarbhavi, Vijayanagar, Chamarajpet, KR Market]
+
+  - id: T18
+    name: Begur–Kudlu
+    mode: trunk
+    via: [Hulimavu, Begur, Kudlu Gate, Haralur, Ibbalur]
+
+  - id: T19
+    name: Airport express
+    mode: express
+    via: [Airport, Trumpet, Kogilu Cross, Jakkur, Hebbal, Mekhri Circle, Majestic]

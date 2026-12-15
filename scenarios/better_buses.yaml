@@ -1,0 +1,4 @@
+title: Better buses
+# Same metro. 19 main routes plus 120 local routes replace today's timetable.
+extends: better_buses_trunks
+local_routes: true

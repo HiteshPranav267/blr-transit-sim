@@ -1,0 +1,85 @@
+title: From zero
+# A thought experiment: no metro exists yet. Main bus routes that would copy a metro line are dropped.
+extends: better_buses
+remove: [purple, green, yellow, pink_open, T1, T2, T7, T8, T12, T15]
+lines:
+  - id: C0
+    name: Ring
+    mode: metro
+    colour: "#ef7d1a"
+    spacing: 1300
+    headway: 3
+    via: [Silk Board, Agara, Ibbalur, Kadubeesanahalli, Marathahalli, Mahadevapura, KR Puram, Horamavu, Hennur, Nagawara, Hebbal, BEL Circle, Goraguntepalya, Laggere, Sumanahalli, Nagarbhavi, Nayandahalli, Kathriguppe, Banashankari, Jayadeva, Silk Board]
+
+  - id: C1
+    name: East–West
+    mode: metro
+    colour: "#7b2d8e"
+    spacing: 1250
+    via: [Kadugodi, Hope Farm, Varthur Kodi, Kundalahalli Gate, Marathahalli, HAL, Domlur, "~Trinity", MG Road, Vidhana Soudha, Majestic, Magadi Toll, Sumanahalli, Sunkadakatte, Herohalli, Kadabagere]
+
+  - id: C2
+    name: Airport–South
+    mode: metro
+    colour: "#1d6fd1"
+    spacing: 1400
+    via: [Airport, Trumpet, Yelahanka, Jakkur, Hebbal, Mekhri Circle, Sadashivanagar, "~Malleshwaram", Majestic, KR Market, National College, South End, Banashankari, Sarakki, Konanakunte, Talaghattapura]
+
+  - id: C3
+    name: Tumakuru Rd–Hosur Rd
+    mode: metro
+    colour: "#1f9d4d"
+    spacing: 1300
+    via: [Madavara, Jalahalli, Peenya, Goraguntepalya, Yeshwanthpur, Malleshwaram 18th, Sadashivanagar, "~Cantonment", Shivajinagar, MG Road, Richmond Circle, Adugodi, Koramangala, Silk Board, Bommanahalli, Kudlu Gate, Hosa Road, Electronic City, Chandapura]
+
+  - id: C4
+    name: Old Madras Rd–Mysuru Rd
+    mode: metro
+    colour: "#d7263d"
+    spacing: 1300
+    via: [Hosakote, Medahalli, KR Puram, Tin Factory, Baiyappanahalli, Indiranagar, Halasuru, "~Richmond Circle", Corporation, Town Hall, KR Market, Chamarajpet, Hanumanthanagar, "~Hosakerehalli", Nayandahalli, RR Nagar, Kengeri]
+
+  - id: C5
+    name: Thanisandra–Bannerghatta Rd
+    mode: metro
+    colour: "#e0559a"
+    spacing: 1200
+    via: [Thanisandra, Nagawara, "~Lingarajapuram", Frazer Town, "~Halasuru", Trinity, Austin Town, "~Dairy Circle", Jayadeva, JP Nagar 4th, Arekere, Hulimavu, Gottigere]
+
+  - id: C6
+    name: Sarjapur–Peenya
+    mode: metro
+    colour: "#00a3a3"
+    spacing: 1250
+    via: [Sarjapur, Dommasandra, Carmelaram, Kasavanahalli, Haralur, Agara, Koramangala, Dairy Circle, Wilson Garden, "~National College", Chamarajpet, "~Vijayanagar", Basaveshwaranagar, Laggere, Peenya 2nd]
+
+  - id: C7
+    name: Hennur–Begur
+    mode: metro
+    colour: "#111111"
+    spacing: 1200
+    via: [Kothanur, Hennur, Kammanahalli, Banaswadi, "~Baiyappanahalli", "~Indiranagar", Domlur, Ejipura, Koramangala, HSR, Bommanahalli, Begur]
+
+  - id: S1
+    name: Sampige, City–Devanahalli
+    mode: suburban
+    colour: "#6b7280"
+    via: [KSR City, Malleswaram station, Yesvantpur station, Lottegollahalli, Kodigehalli, Yelahanka Jn, Bettahalasuru, Doddajala, KIA Halt, Devanahalli]
+
+  - id: S2
+    name: Mallige, Baiyappanahalli–Chikkabanavara
+    mode: suburban
+    colour: "#6b7280"
+    via: [Baiyappanahalli station, Banaswadi station, Nagawara Halt, Hebbal station, Lottegollahalli, Yesvantpur station, Jalahalli Halt, Chikkabanavara station]
+
+  - id: S3
+    name: Parijata, Kengeri–Whitefield
+    mode: suburban
+    colour: "#6b7280"
+    via: [Kengeri station, Jnanabharathi, Nayandahalli station, KSR City, Cantonment station, Bangalore East, Baiyappanahalli station, KR Puram station, Hoodi Halt, Whitefield station]
+
+  - id: S4
+    name: Kanaka, Heelalige–Rajanukunte
+    mode: suburban
+    colour: "#6b7280"
+    via: [Heelalige, Carmelaram station, Bellandur Road, Marathahalli Halt, Channasandra, Thanisandra station, Yelahanka Jn, Rajanukunte]

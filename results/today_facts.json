@@ -1,0 +1,9 @@
+{
+  "trips_per_weekday": 62854,
+  "route_variants": 4922,
+  "stops": 9963,
+  "variants_every_10_min": 47,
+  "share_of_variants_4_or_fewer_trips": 0.717,
+  "share_of_trips_via_three_hubs": 0.53,
+  "residents_within_500m_of_a_stop": 0.921
+}

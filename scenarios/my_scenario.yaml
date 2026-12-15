@@ -1,0 +1,10 @@
+title: My idea
+# Copy this file, change it, then run:  blrsim compare today better_buses my_scenario
+extends: better_buses
+lines:
+  - id: ME1
+    name: Hebbal to Electronic City
+    mode: metro            # metro, suburban, trunk, express or local
+    headway: 5             # minutes between trains
+    via: [Hebbal, RT Nagar, Shivajinagar, Richmond Circle, "~Koramangala", HSR, Kudlu Gate, Electronic City]
+    # Put ~ before a place to go straight there in a tunnel instead of following roads.

@@ -1,0 +1,24 @@
+id,name,km,minutes,seconds_per_km
+green,Green Line,33.7079,6.6242,11.791
+purple,Purple Line,43.8223,4.451,6.0941
+T1,Outer Ring Road loop,62.1611,4.0435,3.903
+T19,Airport express,34.0856,1.8374,3.2344
+yellow,Yellow Line,18.9192,1.566,4.9664
+T10,JP Nagar–Sarjapur Road,24.3376,0.7117,1.7547
+T14,Old Airport Road,23.531,0.6657,1.6975
+T16,Western crosstown,28.0479,0.5936,1.2698
+pink_open,Pink Line,6.8141,0.4329,3.8117
+T18,Begur–Kudlu,13.3512,0.4093,1.8393
+T3,Hennur Road,25.4385,0.4026,0.9496
+T6,Vidyaranyapura–City,14.4813,0.4003,1.6586
+T9,Southern crosstown,20.5504,0.2902,0.8472
+T2,Old Madras Road,24.1166,0.2517,0.6262
+T8,Mysuru Road,15.3416,0.2306,0.9017
+T15,Hosur Road,17.1884,0.2111,0.7371
+T5,Ballari Road,18.2192,0.2094,0.6897
+T11,Bannerghatta–Begur,24.2326,0.185,0.458
+T4,Northern crosstown,15.8123,0.173,0.6566
+T17,Nagarbhavi–Vijayanagar,15.122,0.1483,0.5883
+T12,Sarjapur Road,27.8735,0.1086,0.2338
+T7,Magadi Road,15.9462,0.0652,0.2455
+T13,Far-east link,39.6917,0.0534,0.0807
