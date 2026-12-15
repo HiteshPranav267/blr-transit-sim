@@ -1,0 +1,12 @@
+title: Better buses and more metro, plus an east-west line
+# An optional later stage, not part of buses_and_metro. About 28 km of new metro from Kengeri to Marathahalli
+# through the south, for trips across the city that still take close to an hour.
+extends: buses_and_metro
+lines:
+  - id: ND
+    name: South east-west
+    mode: metro
+    colour: "#6f42c1"
+    spacing: 1250
+    new: true
+    via: [Kengeri, Hosakerehalli, Gandhi Bazaar, Koramangala, [77.676, 12.9255], Marathahalli]

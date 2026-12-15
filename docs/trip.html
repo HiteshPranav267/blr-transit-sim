@@ -53,10 +53,10 @@ ol{list-style:none;margin:0;padding:0}ol li{display:grid;grid-template-columns:8
 <label><input type="checkbox" id="g-bmtc" checked><span>Today’s BMTC routes<small>All 4,900 route versions in the timetable.</small></span></label>
 <label><input type="checkbox" id="g-buses" checked><span>New bus network<small>19 main routes in their own lanes and 123 frequent local routes.</small></span></label>
 <label><input type="checkbox" id="g-pipeline" checked><span>Lines being built or planned<small>Pink tunnel, Blue, Orange, Red, Magadi Road and suburban rail.</small></span></label>
-<label><input type="checkbox" id="g-links" checked><span>New metro links<small>Cross-city, East crosstown, West crosstown and the ring link.</small></span></label>
+<label><input type="checkbox" id="g-links" checked><span>New metro links and crosstown buses<small>Cross-city, East crosstown, West crosstown, the Orange–Blue orbital loop and five limited-stop crosstown buses.</small></span></label>
 <p class="sm dim">Running both bus networks at once would take more buses than BMTC has. Switch off today’s routes to see the new one replace them.</p></section>
 </div></div>
-<p class="sm dim" style="margin-top:24px">This is a simulation, not live travel advice. The time shown is the middle result of seven trips leaving across an hour. Buses in traffic are assumed to average 15 km/h, buses in their own lane 18, metro 34 and suburban trains 45. New and planned lines are approximate. Crowding and delays aren’t included. Data: BMTC timetable by Vonter (ODbL), metro lines by geohacker (MIT), 2011 ward boundaries by suvajit (CC BY-SA).</p>
+<p class="sm dim" style="margin-top:24px">This is a simulation, not live travel advice. The time shown is the middle result of seven trips leaving across an hour. Buses in traffic are assumed to average 15 km/h, buses in their own lane 18, limited-stop crosstown buses 23, metro 34 and suburban trains 45. New and planned lines are approximate. Crowding and delays aren’t included. Data: BMTC timetable by Vonter (ODbL), metro lines by geohacker (MIT), 2011 ward boundaries by suvajit (CC BY-SA).</p>
 </main>
 <script src="basemap.js"></script><script src="sim.js"></script>
 <script>
@@ -70,7 +70,7 @@ const X=x=>W/2+(x-ox)*s,Y=y=>H/2-(y-oy)*s,ux=p=>(p-W/2)/s+ox,uy=p=>(H/2-p)/s+oy;
 const dark=()=>{const c=getComputedStyle(document.documentElement).colorScheme;return c==='dark'||(c!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
 const ink=()=>getComputedStyle(document.body).color,colour=l=>l.mode!=='metro'&&l.mode!=='suburban'?'#d7141a':l.colour==='#111111'?ink():l.colour==='#7b2d8e'&&dark()?'#b266c9':l.colour;
 const on=g=>$('g-'+g).checked;
-const chosen=old=>L.filter(l=>l.group==='open'?old||!(l.id==='pink_open'&&on('pipeline')):!old&&on(l.group)&&!(l.id==='MG'&&on('links')));
+const chosen=old=>L.filter(l=>l.group==='open'?old||!(l.id==='pink_open'&&on('pipeline')):!old&&on(l.group)&&!((l.id==='MG'||l.id==='OR')&&on('links')));
 function net(old){const key=old?'old':['bmtc','buses','pipeline','links'].map(g=>+on(g)).join('');if(!nets.has(key)){if(nets.size>3)for(const k of nets.keys())if(k!=='old'){nets.delete(k);break}nets.set(key,S.build(chosen(old),old||on('bmtc')?BUS:null))}return nets.get(key)}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function detail(n,p){if(!p)return null;const A=ends.a.xy,B=ends.b.xy,steps=[],key=[[0,...A]];let now=p.start,at=A;const w=d=>Math.floor(60+d);

@@ -1,7 +1,8 @@
 title: Better buses and more metro
-# Keeps every existing and planned line, then adds four links that avoid the centre.
+# Keeps every existing and planned line, then adds links that avoid the centre: three new metro lines,
+# one circular line (Orange + a 2.6 km link + Blue's ring half) and five limited-stop crosstown buses.
 extends: official_plan
-remove: [MG]    # becomes the western end of N1
+remove: [MG, OR]    # MG becomes the western end of N1. OR runs on as part of the loop OL.
 lines:
   - id: N1
     name: Cross-city
@@ -17,7 +18,7 @@ lines:
     colour: "#111111"
     spacing: 1200
     new: true
-    via: [Kothanur, Hennur, Kammanahalli, Banaswadi, "~Baiyappanahalli", "~Indiranagar", Domlur, Ejipura, Koramangala, Silk Board, Bommanahalli, Begur, "~Hulimavu"]
+    via: [Kothanur, Hennur, Kammanahalli, Banaswadi, "~Baiyappanahalli", "~Indiranagar", Domlur, Ejipura, Koramangala, Silk Board, Bommanahalli, Begur, "~Hulimavu", "~Konanakunte"]
 
   - id: N3
     name: West crosstown
@@ -27,10 +28,21 @@ lines:
     new: true
     via: [Vidyaranyapura, BEL Circle, Mathikere, Yeshwanthpur, Mahalakshmi, Basaveshwaranagar, Vijayanagar, "~Hosakerehalli", Kathriguppe, Uttarahalli, "~Konanakunte"]
 
-  - id: N4
-    name: Ring closer
+  # Orange, the 2.6 km link and the ring half of Blue run as one circle. Blue stays open for its own trains,
+  # so this adds trains to the shared stretch from Silk Board to Hebbal. `shares` counts that track once.
+  - id: OL
+    name: Orbital Line
     mode: metro
     colour: "#ef7d1a"
-    spacing: 1200
+    spacing: 1300
     new: true
-    via: [JP Nagar 4th, "~Silk Board"]
+    shares: blue
+    via: [Silk Board, Agara, Ibbalur, Kadubeesanahalli, Marathahalli, Mahadevapura, KR Puram, Horamavu, Hennur, Nagawara, Hebbal, BEL Circle, Goraguntepalya, Laggere, Sumanahalli, Nagarbhavi, Nayandahalli, Kathriguppe, "~Sarakki", JP Nagar 4th, "~Silk Board"]
+
+  # Limited-stop buses between suburbs the metro leaves 4 to 13 km apart. A stop every 2.5 km, 23 km/h
+  # (18 km/h with a stop every 550 m, minus the stops, about 30 s each), every 10 minutes.
+  - {id: X1, name: Hoodi to Marathahalli, mode: express, speed: 23, headway: 10, new: true, via: [Hoodi, Marathahalli]}
+  - {id: X2, name: Electronic City to Carmelaram, mode: express, speed: 23, headway: 10, new: true, via: [Electronic City, Hosa Road, Kasavanahalli, Carmelaram]}
+  - {id: X4, name: Yelahanka to Kothanur, mode: express, speed: 23, headway: 10, new: true, via: [Yelahanka, Kothanur]}
+  - {id: X5, name: Vidyaranyapura to Thanisandra, mode: express, speed: 23, headway: 10, new: true, via: [Vidyaranyapura, Thanisandra]}
+  - {id: X6, name: Kengeri to Uttarahalli, mode: express, speed: 23, headway: 10, new: true, via: [Kengeri, Uttarahalli]}

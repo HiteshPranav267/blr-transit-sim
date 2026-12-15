@@ -5,6 +5,7 @@ import json
 
 import numpy as np
 from shapely.geometry import LineString
+from shapely.ops import linemerge
 
 from .geo import ROOT
 from .measure import evaluate
@@ -29,7 +30,7 @@ def export_planner():
             if l.id in seen or (group == "later" and l.id in ("purple", "green", "yellow")):
                 continue
             seen.add(l.id)
-            kind = group if group in ("open", "zero") else "buses" if l.mode not in RAIL else "links" if l.new else "pipeline"
+            kind = group if group in ("open", "zero") else "links" if l.new else "buses" if l.mode not in RAIL else "pipeline"
             name = l.name if l.mode in RAIL else l.name.split("(")[0].strip()
             out.append(dict(id=l.id, name=name, mode=l.mode, colour=l.colour, speed=l.speed, headway=l.headway, group=kind,
                             status="open" if kind == "open" else status.get(l.id, "planned" if l.mode == "suburban" else "new"),
@@ -73,10 +74,19 @@ def export_explainer():
     """Lines and scores for docs/index.html. Its trips are planned live in the browser."""
     lines = []
 
-    def add(l, status, name=None):
+    def add(l, status, name=None, where=None):
         if any(x["i"] == PAGE_ID.get(l.id, l.id) for x in lines):
             return
-        d = dict(i=PAGE_ID.get(l.id, l.id), n=name or l.name.replace(" Line", ""), c=l.colour, k=round(l.km, 1), s=status, p=tens(l.path, 15))
+        path, km = l.path, l.km
+        if l.shares:  # draw only the track that isn't already drawn as the shared line
+            other = next(x for x in load("buses_and_metro").lines if x.id == l.shares)
+            rest = linemerge(LineString(l.path).difference(LineString(other.path).buffer(150)))
+            path = np.array((max(rest.geoms, key=lambda g: g.length) if hasattr(rest, "geoms") else rest).coords)
+            km = LineString(path).length / 1000
+        d = dict(i=PAGE_ID.get(l.id, l.id), n=name or l.name.replace(" Line", ""), c="#b00020" if status == "xs" else l.colour,
+                 k=round(km, 1), s=status, p=tens(path, 15))
+        if where:
+            d["w"] = where
         if l.mode != "local":
             d["t"] = [[n, round(x / 10), round(y / 10)] for n, _, x, y in l.stations if n] if l.mode not in RAIL else [
                 [n or _near(x, y), round(x / 10), round(y / 10)] for n, _, x, y in l.stations]
@@ -87,12 +97,17 @@ def export_explainer():
     both = load("buses_and_metro").lines
     for l in both:
         status = {"suburban": "rail", "trunk": "trunk", "express": "trunk", "local": "local"}.get(l.mode)
+        crosstown = l.mode == "express" and l.new  # limited-stop buses between suburbs, not the airport express
+        if crosstown:
+            status = "xs"
         if l.mode == "metro":
             status = "new" if l.new else "plan" if l.id in ("OR", "RE") else "build" if l.id in ("pink", "blue") else "op"
-        add(l, status, {"OR": "Orange (approved)", "RE": "Red (proposed)"}.get(l.id))
+        add(l, status, {"RE": "Red (proposed)"}.get(l.id), ["fix"] if crosstown else None)
     for l in load("from_zero").lines:
         if l.mode == "metro":
             add(l, "cs")
+        elif l.mode == "express" and l.new:
+            add(l, "xs", where=["clean"])
     scores = {}
     for short, key in SHOWN.items():
         r = evaluate(load(key))

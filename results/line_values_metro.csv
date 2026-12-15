@@ -1,9 +1,13 @@
 id,name,km,minutes,seconds_per_km
-N2,East crosstown,29.3606,1.1368,2.3232
-OR,Orange Line,31.0535,1.0318,1.9936
-N3,West crosstown,26.4393,1.0194,2.3133
-pink,Pink Line,21.8725,0.8134,2.2313
-RE,Red Line,39.1693,0.7393,1.1325
-N1,Cross-city,38.8806,0.6408,0.9888
-blue,Blue Line,54.0905,0.5817,0.6452
-N4,Ring closer,2.635,0.2641,6.0138
+OL,Orbital loop,62.3828,1.551,1.4917
+N2,East crosstown,32.8788,1.2837,2.3425
+N3,West crosstown,26.4393,1.1517,2.6136
+pink,Pink Line,21.8725,0.6631,1.8189
+RE,Red Line,39.1693,0.5927,0.9079
+N1,Cross-city,38.8806,0.5346,0.8251
+blue,Blue Line,54.0905,0.2287,0.2537
+X6,Kengeri to Uttarahalli,7.3388,0.0546,0.4461
+X2,Electronic City to Carmelaram,13.1046,0.0264,0.1207
+X4,Yelahanka to Kothanur,10.3224,0.0078,0.0452
+X5,Vidyaranyapura to Thanisandra,12.3916,0.0022,0.0109
+X1,Hoodi to Marathahalli,6.3826,0.0013,0.012

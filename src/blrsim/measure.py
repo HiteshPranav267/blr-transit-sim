@@ -3,6 +3,7 @@ from functools import lru_cache
 
 import numpy as np
 from scipy.spatial import cKDTree
+from shapely.geometry import LineString
 
 from .geo import DATA, to_xy
 from .network import bmtc, build
@@ -48,6 +49,20 @@ def coverage(scenario):
                 either=float(pop[rail | bus].sum() / pop.sum()))
 
 
+def metro_km(scenario):
+    """Metro length, counting track that two lines share only once (a line says so with `shares`)."""
+    by_id = {l.id: l for l in scenario.lines}
+    total = 0.0
+    for l in scenario.lines:
+        if l.mode != "metro":
+            continue
+        total += l.km
+        other = by_id.get(l.shares)
+        if other is not None:
+            total -= LineString(l.path).intersection(LineString(other.path).buffer(150)).length / 1000
+    return total
+
+
 def evaluate(scenario, n_homes=400, seed=1, bus_speed=15.0):
     home = homes(n_homes, seed)
     _, hub = hubs()
@@ -64,7 +79,7 @@ def evaluate(scenario, n_homes=400, seed=1, bus_speed=15.0):
         no_route=float(np.isinf(to_hub).mean()),
         hub_to_hub=float(np.minimum(between, CAP).mean()),
         **coverage(scenario),
-        metro_km=sum(l.km for l in scenario.lines if l.mode == "metro"),
+        metro_km=metro_km(scenario),
         buses=None if scenario.bmtc else sum(l.buses for l in scenario.lines),
     )
 

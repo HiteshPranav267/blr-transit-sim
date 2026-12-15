@@ -1,0 +1,3 @@
+scenario,home_to_hub,within_45,within_60,no_route,hub_to_hub,rail,bus,either,metro_km,buses
+buses_and_metro,51.9162,0.418,0.7026,0.0225,44.5123,0.734,0.8267,0.9118,342.7884,1886.7272
+buses_and_metro_east_west,51.5801,0.425,0.7095,0.0225,44.0032,0.7517,0.8267,0.9135,373.701,1886.7272

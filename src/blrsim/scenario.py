@@ -21,7 +21,7 @@ MODES = {
     "local": dict(speed=15, headway=10, spacing=500),
 }
 RAIL = ("metro", "suburban")
-LINE_KEYS = {"id", "name", "mode", "colour", "via", "headway", "speed", "spacing", "new"}
+LINE_KEYS = {"id", "name", "mode", "colour", "via", "headway", "speed", "spacing", "new", "shares"}
 
 
 @dataclass
@@ -35,6 +35,7 @@ class Line:
     path: np.ndarray
     stations: list  # [name, metres along the line, x, y]
     new: bool = False
+    shares: str = ""  # id of a line whose track this one runs over, so the shared km count once
 
     @property
     def km(self):
@@ -132,7 +133,7 @@ def make_line(spec):
     path, stations = _built(tuple(v if isinstance(v, str) else tuple(v) for v in spec["via"]), spec.get("spacing", m["spacing"]), spec["mode"])
     return Line(str(spec["id"]), spec["name"], spec["mode"], spec.get("colour", "#d7141a"),
                 spec.get("speed", m["speed"]), spec.get("headway", m["headway"]),
-                path, stations, bool(spec.get("new", False)))
+                path, stations, bool(spec.get("new", False)), str(spec.get("shares", "")))
 
 
 def local_lines():

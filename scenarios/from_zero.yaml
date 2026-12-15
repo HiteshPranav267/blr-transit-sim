@@ -1,5 +1,6 @@
 title: From zero
-# A thought experiment: no metro exists yet. Main bus routes that would copy a metro line are dropped.
+# A thought experiment: no metro exists yet. Main bus routes that would copy a metro line are dropped,
+# and six limited-stop crosstown buses (Z1-Z6) are added for suburbs the new metro leaves apart.
 extends: better_buses
 remove: [purple, green, yellow, pink_open, T1, T2, T7, T8, T12, T15]
 lines:
@@ -83,3 +84,11 @@ lines:
     mode: suburban
     colour: "#6b7280"
     via: [Heelalige, Carmelaram station, Bellandur Road, Marathahalli Halt, Channasandra, Thanisandra station, Yelahanka Jn, Rajanukunte]
+
+  # Limited-stop crosstown buses: a stop every 2.5 km, 23 km/h, every 10 minutes (see buses_and_metro).
+  - {id: Z1, name: Konanakunte to Begur, mode: express, speed: 23, headway: 10, new: true, via: [Konanakunte, Begur]}
+  - {id: Z2, name: Hoodi to Marathahalli, mode: express, speed: 23, headway: 10, new: true, via: [Hoodi, Marathahalli]}
+  - {id: Z3, name: Electronic City to Carmelaram, mode: express, speed: 23, headway: 10, new: true, via: [Electronic City, Hosa Road, Kasavanahalli, Carmelaram]}
+  - {id: Z4, name: Yelahanka to Kothanur, mode: express, speed: 23, headway: 10, new: true, via: [Yelahanka, Kothanur]}
+  - {id: Z5, name: Kengeri to Uttarahalli, mode: express, speed: 23, headway: 10, new: true, via: [Kengeri, Uttarahalli]}
+  - {id: Z6, name: Vidyaranyapura to Thanisandra, mode: express, speed: 23, headway: 10, new: true, via: [Vidyaranyapura, Jakkur, Thanisandra]}

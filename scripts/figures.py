@@ -12,7 +12,7 @@ from blrsim.scenario import load
 
 plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False})
 KEYS = ["today", "better_buses", "official_plan", "buses_and_metro", "from_zero"]
-NAMES = ["Today", "Better buses", "+ official metro plan", "+ four new links", "From zero"]
+NAMES = ["Today", "Better buses", "+ official metro plan", "+ new links and crosstown buses", "From zero"]
 
 
 def rows(name):

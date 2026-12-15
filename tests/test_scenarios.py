@@ -3,7 +3,7 @@ import pytest
 from shapely.geometry import LineString
 
 from blrsim.geo import SCENARIOS
-from blrsim.measure import coverage, evaluate, hubs, residents
+from blrsim.measure import coverage, evaluate, hubs, metro_km, residents
 from blrsim.network import build
 from blrsim.scenario import load, make_line
 
@@ -82,3 +82,28 @@ def test_helpful_errors():
 def test_drawn_coordinates_work_in_via():
     l = make_line(dict(id="X", name="X", mode="metro", via=[[77.57, 12.97], [77.65, 12.97]]))
     assert l.km == pytest.approx(8.68, abs=0.05)
+
+
+def test_shared_track_counts_once():
+    s = load("buses_and_metro")
+    loop = next(l for l in s.lines if l.id == "OL")
+    assert loop.shares == "blue"
+    total = sum(l.km for l in s.lines if l.mode == "metro")
+    assert total - metro_km(s) == pytest.approx(28.5, abs=3)  # the ring half of Blue
+    assert metro_km(load("today")) == pytest.approx(103.26, abs=0.05)  # lines that share nothing are unchanged
+    assert metro_km(load("from_zero")) == pytest.approx(333.4, abs=0.1)
+
+
+def test_crosstown_buses_are_limited_stop_at_23_kmh():
+    for key, ids in (("buses_and_metro", {"X1", "X2", "X4", "X5", "X6"}), ("from_zero", {"Z1", "Z2", "Z3", "Z4", "Z5", "Z6"})):
+        found = [l for l in load(key).lines if l.id in ids]
+        assert {l.id for l in found} == ids
+        assert all(l.mode == "express" and l.speed == 23 and l.headway == 10 for l in found)
+
+
+def test_from_zero_keeps_its_buses_and_east_west_stays_optional():
+    zero = load("from_zero")
+    assert not {"T1", "T2", "T7", "T8", "T12", "T15"} & {l.id for l in zero.lines}
+    assert sum(l.mode in ("trunk", "express") for l in zero.lines) >= 19  # 13 main routes plus 6 crosstown
+    assert "ND" not in {l.id for l in load("buses_and_metro").lines}
+    assert "ND" in {l.id for l in load("buses_and_metro_east_west").lines}
