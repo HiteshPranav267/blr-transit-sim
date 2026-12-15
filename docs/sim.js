@@ -181,6 +181,20 @@
     if (!l || l.mode === "local") return stops;
     const p = [];
     for (let i = 0; i < l.path.length; i += 2) p.push([l.path[i] * 10, l.path[i + 1] * 10]);
+    // The drawn path is simplified, so a station on a straight stretch may have no vertex of its own.
+    // Snapping to the nearest vertex then sends the ride off to a neighbour and back. Add each station
+    // as a vertex, in order along the path, before matching.
+    const adds = (l.stations || []).map(s => {
+      let best = Infinity, seg = 0, t = 0;
+      for (let i = 0; i + 1 < p.length; i++) {
+        const dx = p[i + 1][0] - p[i][0], dy = p[i + 1][1] - p[i][1], L = dx * dx + dy * dy;
+        const u = L ? Math.max(0, Math.min(1, ((s[2] - p[i][0]) * dx + (s[3] - p[i][1]) * dy) / L)) : 0;
+        const d = Math.hypot(p[i][0] + u * dx - s[2], p[i][1] + u * dy - s[3]);
+        if (d < best) { best = d; seg = i; t = u; }
+      }
+      return { seg, t, pt: [s[2], s[3]], d: best };
+    }).filter(a => a.d < 400).sort((a, b) => b.seg - a.seg || b.t - a.t);
+    for (const a of adds) p.splice(a.seg + 1, 0, a.pt);
     const near = q => {
       let best = Infinity, k = 0;
       p.forEach((v, i) => { const d = Math.hypot(v[0] - q[0], v[1] - q[1]); if (d < best) { best = d; k = i; } });
