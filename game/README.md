@@ -4,6 +4,8 @@ A browser game about running one metro line. You sit at the control desk of Beng
 
 The line follows the real alignment and has its 16 real stations. The city around it is generated, so the buildings are not the actual ones.
 
+**Play it:** https://hiteshpranav267.github.io/blr-transit-sim/game/ (about 35 MB to load, best on a computer with a mouse)
+
 ## Run it
 
 You need Node 20.19 or newer and a browser with WebGL 2.
@@ -15,6 +17,8 @@ npm run dev        # then open http://localhost:5199
 ```
 
 `npm run build` puts a static copy in `dist/`, and `npm run preview` serves it. `npm test` runs the simulation tests.
+
+`npm run build:site` rebuilds the online copy in `docs/game/`. It goes live when that is pushed to `main`.
 
 If it runs slowly on a laptop with two graphics chips, open Windows Settings > System > Display > Graphics and set your browser to High performance. There is also a Graphics setting in the menu.
 

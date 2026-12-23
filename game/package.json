@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:site": "vite build --outDir ../docs/game --emptyOutDir",
     "preview": "vite preview",
     "test": "node --test test/*.test.js"
   },
