@@ -1,0 +1,101 @@
+{
+ "swift": {
+  "yaw": 1.5708,
+  "recolor": {
+   "M_2022_Suzuki_Swift_SWIFT_ZP_EX_WHEEL_CHROME_PLATED_MAT": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "M_2022_Suzuki_Swift_SWIFT_ZP_EX_WHEEL_CHROME_MAT": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "M_2022_Suzuki_Swift_SWIFT_ZP_EX_WHEEL_BLACKPLASTIC_MAT": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "M_2022_Suzuki_Swift_SWIFT_ZP_EX_WHEEL_BLACK_MAT": [
+    0.4,
+    0.41,
+    0.42
+   ]
+  }
+ },
+ "duster": {
+  "yaw": 1.5708
+ },
+ "tucson": {
+  "yaw": 1.5708
+ },
+ "logan": {
+  "yaw": 1.5708
+ },
+ "coach": {
+  "yaw": 1.5708
+ },
+ "scooter1": {
+  "yaw": 1.5708
+ },
+ "scooter2": {
+  "yaw": -1.5708
+ },
+ "van": {
+  "yaw": 3.1416
+ },
+ "tata": {
+  "yaw": 3.1416,
+  "pca": true,
+  "len": 8.6
+ },
+ "townbus": {
+  "yaw": 3.1416,
+  "recolor": {
+   "standard21": [
+    0.012,
+    0.1,
+    0.38
+   ],
+   "standard111": [
+    0.012,
+    0.1,
+    0.38
+   ],
+   "standard2": [
+    0.05,
+    0.3,
+    0.62
+   ],
+   "standard1111": [
+    0.012,
+    0.1,
+    0.38
+   ],
+   "seat": [
+    0.02,
+    0.06,
+    0.2
+   ],
+   "material_7": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ },
+ "pack0": {
+  "len": 4.45,
+  "yaw": 3.1416
+ },
+ "pack1": {
+  "len": 4.05,
+  "yaw": 3.1416
+ },
+ "pack8": {
+  "len": 4.4,
+  "yaw": 3.1416,
+  "join": 2.2
+ }
+}
